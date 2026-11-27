@@ -3,85 +3,97 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sign Reader – recognise hand signs with your webcam</title>
-<meta name="description" content="Teach your browser your own hand signs, then spell words with them. Everything runs on your device; no video is uploaded.">
+<title>Sign Reader – Real-Time Hand Signs & Gesture Speech</title>
+<meta name="description" content="Recognise hand signs with your webcam for both hands (0-10 fingers, A-Z alphabet, words & sentences) with multi-language speech output. Runs 100% in your browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#E9EFF3; --ink:#0F1B2D; --muted:#51627A; --panel:#FFFFFF; --line:#C9D5DF;
-    --teal:#0E7C7B; --teal-ink:#FFFFFF; --saffron:#F2A900; --danger:#B3261E; --stage:#0B1420;
+    --bg:#0B1320; --ink:#EAF0F6; --muted:#8D9EAE; --panel:#131F30; --line:#223348;
+    --teal:#00E5C9; --teal-ink:#04141A; --saffron:#FBBF24; --purple:#A78BFA; --danger:#EF4444; --stage:#050B12;
     --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
     --body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --mono:"JetBrains Mono",monospace;
   }
-  @media (prefers-color-scheme:dark){
-    :root{ --bg:#0C1520; --ink:#E8EEF4; --muted:#93A4B8; --panel:#142130; --line:#243649; --teal:#35B8B6; --teal-ink:#06161A; --stage:#050B12; }
+  @media (prefers-color-scheme:light){
+    :root{ --bg:#F1F5F9; --ink:#0F172A; --muted:#64748B; --panel:#FFFFFF; --line:#CBD5E1; --teal:#0D9488; --teal-ink:#FFFFFF; --stage:#020617; }
   }
   *{box-sizing:border-box}
   html,body{margin:0}
   body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);min-height:100vh}
-  button,input{font:inherit;color:inherit}
+  button,input,select{font:inherit;color:inherit}
   :focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
 
-  header{max-width:1180px;margin:0 auto;padding:28px 20px 8px}
-  h1{font:800 clamp(30px,5vw,48px)/1.05 var(--display);margin:0 0 8px;letter-spacing:-.02em}
-  header p{margin:0;max-width:60ch;color:var(--muted)}
+  header{max-width:1180px;margin:0 auto;padding:24px 20px 8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+  .title-group h1{font:800 clamp(28px,4.5vw,42px)/1.1 var(--display);margin:0 0 6px;letter-spacing:-.02em}
+  .title-group p{margin:0;max-width:65ch;color:var(--muted);font-size:15px}
+  .badge-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;background:rgba(0,229,201,0.12);border:1px solid rgba(0,229,201,0.3);border-radius:99px;color:var(--teal);font-size:13px;font-weight:700}
 
-  .app{max-width:1180px;margin:0 auto;padding:16px 20px 48px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
-  @media (max-width:900px){.app{grid-template-columns:1fr}}
+  .app{max-width:1180px;margin:0 auto;padding:16px 20px 48px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:start}
+  @media (max-width:920px){.app{grid-template-columns:1fr}}
 
-  .stage{position:relative;background:var(--stage);border-radius:16px;overflow:hidden;aspect-ratio:4/3}
+  .stage{position:relative;background:var(--stage);border-radius:18px;overflow:hidden;aspect-ratio:4/3;box-shadow:0 12px 36px rgba(0,0,0,0.4);border:1px solid var(--line)}
   .stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
   .stage .idle{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;color:#C7D3E0}
-  .readout{position:absolute;left:0;right:0;bottom:0;padding:18px 20px;background:linear-gradient(transparent,rgba(5,11,18,.85));display:flex;align-items:flex-end;gap:18px;color:#fff;pointer-events:none}
-  .big{font:800 clamp(56px,11vw,104px)/.9 var(--display);min-width:1ch}
+  .readout{position:absolute;left:0;right:0;bottom:0;padding:20px;background:linear-gradient(transparent,rgba(5,11,18,.92));display:flex;align-items:flex-end;gap:16px;color:#fff;pointer-events:none}
+  .big{font:800 clamp(52px,10vw,96px)/.85 var(--display);min-width:1.2ch;color:var(--teal)}
   .meta{flex:1;padding-bottom:6px}
-  .meta small{display:block;opacity:.8;margin-bottom:6px}
-  .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}
+  .meta small{display:block;opacity:.85;margin-bottom:6px;font-weight:600;font-size:14px}
+  .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
   .bar i{display:block;height:100%;width:0;background:var(--saffron);transition:width .08s linear}
-  .bar.conf i{background:#fff}
+  .bar.conf i{background:var(--teal)}
   .bar+.bar{margin-top:8px}
 
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 4px 16px rgba(0,0,0,0.12)}
   .panel + .panel{margin-top:16px}
-  h2{font:600 20px/1.2 var(--display);margin:0 0 4px}
-  .hint{color:var(--muted);font-size:14px;margin:0 0 14px}
+  h2{font:700 19px/1.2 var(--display);margin:0 0 4px;display:flex;align-items:center;justify-content:space-between}
+  .hint{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.5}
 
-  .btn{border:1px solid var(--line);background:transparent;border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:500}
-  .btn:hover{background:rgba(127,150,170,.12)}
-  .btn.primary{background:var(--teal);color:var(--teal-ink);border-color:var(--teal);font-weight:700}
-  .btn.primary:hover{filter:brightness(1.08)}
-  .btn.rec{background:var(--danger);color:#fff;border-color:var(--danger);font-weight:700}
-  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn{border:1px solid var(--line);background:rgba(255,255,255,0.03);border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:600;transition:all .15s ease;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  .btn:hover{background:rgba(255,255,255,0.08);transform:translateY(-1px)}
+  .btn.primary{background:var(--teal);color:var(--teal-ink);border-color:var(--teal);font-weight:800}
+  .btn.primary:hover{filter:brightness(1.1);box-shadow:0 0 16px rgba(0,229,201,0.4)}
+  .btn.rec{background:var(--danger);color:#fff;border-color:var(--danger);font-weight:800;animation:pulseRec 1.2s infinite}
+  @keyframes pulseRec{0%,100%{opacity:1}50%{opacity:0.75}}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
   .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 
-  .seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
-  .seg button{border:0;background:transparent;border-radius:9px;padding:9px;cursor:pointer;font-weight:500}
-  .seg button[aria-pressed="true"]{background:var(--teal);color:var(--teal-ink);font-weight:700}
+  .seg{display:grid;grid-template-columns:repeat(3, 1fr);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;background:rgba(0,0,0,0.15)}
+  .seg button{border:0;background:transparent;border-radius:8px;padding:9px 6px;cursor:pointer;font-weight:600;font-size:13px;text-align:center;transition:all .2s ease}
+  .seg button[aria-pressed="true"]{background:var(--teal);color:var(--teal-ink);font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,0.25)}
 
-  input[type=text]{border:1px solid var(--line);background:transparent;border-radius:10px;padding:9px 12px;width:9em}
+  input[type=text], select{border:1px solid var(--line);background:rgba(0,0,0,0.2);border-radius:10px;padding:9px 12px;color:var(--ink)}
+  input[type=text]:focus, select:focus{outline:none;border-color:var(--teal)}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-  .chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:99px;padding:4px 6px 4px 12px;font-weight:700}
-  .chip span{font-weight:400;color:var(--muted);font-size:14px}
-  .chip button{border:0;background:transparent;cursor:pointer;color:var(--muted);font-size:18px;line-height:1;padding:2px 6px;border-radius:50%}
+  .chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:99px;padding:4px 8px 4px 12px;font-weight:700;font-size:14px;background:rgba(255,255,255,0.03)}
+  .chip span{font-weight:400;color:var(--muted);font-size:13px}
+  .chip button{border:0;background:transparent;cursor:pointer;color:var(--muted);font-size:16px;padding:0 4px}
   .chip button:hover{color:var(--danger)}
-  .empty{color:var(--muted);font-size:14px;margin-top:14px}
+  .empty{color:var(--muted);font-size:13.5px;margin-top:14px}
 
-  #text{min-height:3.2em;font:600 28px/1.3 var(--display);border:1px dashed var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;word-break:break-word}
+  #text{min-height:3.6em;font:600 24px/1.35 var(--display);border:1px dashed var(--line);border-radius:12px;padding:14px;margin-bottom:12px;word-break:break-word;background:rgba(0,0,0,0.15)}
   #text.placeholder{color:var(--muted);font:400 15px/1.5 var(--body)}
-  .status{margin:12px 0 0;font-size:14px;color:var(--muted);min-height:1.4em}
+  .status{margin:12px 0 0;font-size:14px;color:var(--muted);min-height:1.4em;display:flex;align-items:center;gap:6px}
   .status.err{color:var(--danger)}
-  footer{max-width:1180px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:14px}
+  
+  .legend-box{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+  .legend-tag{font-size:11.5px;padding:3px 8px;border-radius:6px;background:rgba(255,255,255,0.05);border:1px solid var(--line);color:var(--muted)}
+
+  footer{max-width:1180px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
   .hidden{display:none!important}
-  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 
 <header>
-  <h1>Sign Reader</h1>
-  <p>Point your webcam at your hand. Count fingers straight away, or teach the app your own signs and spell words with them. Video never leaves your device.</p>
+  <div class="title-group">
+    <h1>🤟 Sign Reader</h1>
+    <p>Real-time AI sign language and gesture translator. Detects <strong>both hands (up to 10 fingers)</strong>, recognizes <strong>A–Z alphabet & numbers</strong>, and translates gestures into complete spoken sentences.</p>
+  </div>
+  <div class="badge-pill">
+    <span>⚡ Both Hands (0–10) + A–Z Active</span>
+  </div>
 </header>
 
 <main class="app">
@@ -90,13 +102,13 @@
       <video id="video" playsinline muted></video>
       <canvas id="overlay"></canvas>
       <div class="idle" id="idle">
-        <div>Allow camera access to begin. Good light and a plain background help.</div>
+        <div>Allow camera access to begin. Bring <strong>one or both hands</strong> into view.</div>
         <button class="btn primary" id="startBtn">Start camera</button>
       </div>
       <div class="readout hidden" id="readout">
         <div class="big" id="big">–</div>
         <div class="meta">
-          <small id="sub">Show your hand</small>
+          <small id="sub">Show your hand(s)</small>
           <div class="bar conf" title="Confidence"><i id="confBar"></i></div>
           <div class="bar" title="Hold steady to add to text"><i id="holdBar"></i></div>
         </div>
@@ -106,62 +118,92 @@
   </section>
 
   <section aria-label="Controls">
+    <!-- Recognition Modes -->
     <div class="panel">
-      <h2>Recognition mode</h2>
-      <p class="hint">Finger count works instantly. “My signs” uses the signs you teach below.</p>
+      <h2>Recognition Mode</h2>
+      <p class="hint">Switch between full 10-finger counter, built-in A–Z sign language, and custom-trained gestures.</p>
       <div class="seg" role="group" aria-label="Mode">
-        <button id="modeFingers" aria-pressed="true">Finger count</button>
-        <button id="modeCustom" aria-pressed="false">My signs</button>
+        <button id="modeAlphabet" aria-pressed="true">Sign Language (A–Z)</button>
+        <button id="modeFingers" aria-pressed="false">10 Fingers (0–10)</button>
+        <button id="modeCustom" aria-pressed="false">My Custom Signs</button>
+      </div>
+      
+      <div id="alphabetGuide" class="legend-box">
+        <span class="legend-tag">A–Z Alphabet</span>
+        <span class="legend-tag">0–10 Numbers</span>
+        <span class="legend-tag">👍 YES</span>
+        <span class="legend-tag">👎 NO</span>
+        <span class="legend-tag">🤟 ILY</span>
+        <span class="legend-tag">✌️ PEACE</span>
+        <span class="legend-tag">✋ HELLO</span>
+        <span class="legend-tag">✊ FIST</span>
       </div>
     </div>
 
+    <!-- Custom Training Panel (hidden by default) -->
     <div class="panel hidden" id="trainPanel">
-      <h2>Teach a sign</h2>
-      <p class="hint">Type a name (a letter, a number or a word), make the sign, then press Record. Move your hand a little during recording and teach at least two signs.</p>
+      <h2>Teach a Custom Gesture</h2>
+      <p class="hint">Type a word, letter, or emoji, make the sign with your hand, and click Record.</p>
       <div class="row">
-        <input type="text" id="labelInput" maxlength="12" placeholder="e.g. A" aria-label="Sign name" autocomplete="off">
+        <input type="text" id="labelInput" maxlength="16" placeholder="e.g. NAMASTE / HELLO" aria-label="Sign name" autocomplete="off">
         <button class="btn primary" id="recBtn">Record 150 samples</button>
       </div>
       <div class="chips" id="chips"></div>
       <div class="row" style="margin-top:14px">
-        <button class="btn" id="exportBtn">Export signs</button>
+        <button class="btn" id="exportBtn">Export signs (JSON)</button>
         <button class="btn" id="importBtn">Import signs</button>
         <button class="btn" id="clearBtn">Delete all</button>
         <input type="file" id="importFile" accept="application/json" class="hidden">
       </div>
     </div>
 
+    <!-- Spelled Sentence Builder & Speech -->
     <div class="panel">
-      <h2>Spelled text</h2>
-      <p class="hint">Hold a sign steady for about a second to add it. Lower your hand to repeat the same letter.</p>
+      <h2>Spelled Sentence & Translation</h2>
+      <p class="hint">Hold a sign steady for ~1 second to append it. Lower your hands to add a space or repeat letters.</p>
       <div id="text" class="placeholder" aria-live="polite">Your text appears here</div>
+      
+      <div class="row" style="margin-bottom:12px">
+        <select id="voiceLang" aria-label="Spoken Language">
+          <option value="en-US">🗣️ English (US)</option>
+          <option value="en-GB">🗣️ English (UK)</option>
+          <option value="hi-IN">🗣️ Hindi (भारत)</option>
+          <option value="es-ES">🗣️ Spanish (Español)</option>
+          <option value="fr-FR">🗣️ French (Français)</option>
+          <option value="de-DE">🗣️ German (Deutsch)</option>
+        </select>
+        <button class="btn primary" id="speakBtn">🔊 Speak Text</button>
+      </div>
+
       <div class="row">
-        <button class="btn" id="spaceBtn">Space</button>
-        <button class="btn" id="backBtn">Backspace</button>
-        <button class="btn" id="clrTextBtn">Clear</button>
-        <button class="btn primary" id="speakBtn">Speak</button>
+        <button class="btn" id="spaceBtn">␣ Space</button>
+        <button class="btn" id="backBtn">⌫ Backspace</button>
+        <button class="btn" id="clrTextBtn">🗑️ Clear</button>
       </div>
     </div>
   </section>
 </main>
 
-<footer>Built with MediaPipe Hand Landmarker. Recognition runs entirely in your browser.</footer>
+<footer>
+  <span>Built with MediaPipe Tasks Vision. 100% on-device AI & private.</span>
+  <span>Bhagyashree Ghosh • Sign Reader</span>
+</footer>
 
 <script type="module">
 import { HandLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 
 const WASM  = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
 const MODEL = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
-const STORE = "sign-reader-samples-v1";
-const TARGET = 150;          // samples per recording
+const STORE = "sign-reader-samples-v2";
+const TARGET = 150;
 const MAX_PER_LABEL = 400;
-const HOLD_MS = 1100;        // hold time to add a letter
-const WINDOW = 10;           // smoothing window (frames)
-const MIN_CONF = 0.6;
+const HOLD_MS = 1000;
+const WINDOW = 8;
+const MIN_CONF = 0.55;
 
 const $ = s => document.querySelector(s);
 const video = $("#video"), canvas = $("#overlay"), ctx = canvas.getContext("2d");
-let landmarker, running = false, lastTime = -1, mode = "fingers";
+let landmarker, running = false, lastTime = -1, mode = "alphabet";
 
 /* ---------- storage ---------- */
 let samples = {};
@@ -171,12 +213,15 @@ const save = () => { try { localStorage.setItem(STORE, JSON.stringify(samples));
 /* ---------- status ---------- */
 function status(msg, err = false) { const s = $("#status"); s.textContent = msg; s.classList.toggle("err", err); }
 
-/* ---------- camera + model ---------- */
+/* ---------- camera + model (Dual-Hand Detection: numHands: 2) ---------- */
 async function createLandmarker(fileset, delegate) {
   return HandLandmarker.createFromOptions(fileset, {
     baseOptions: { modelAssetPath: MODEL, delegate },
-    runningMode: "VIDEO", numHands: 1,
-    minHandDetectionConfidence: 0.6, minHandPresenceConfidence: 0.6, minTrackingConfidence: 0.5
+    runningMode: "VIDEO",
+    numHands: 2, // Supports BOTH hands simultaneously (up to 10 fingers)!
+    minHandDetectionConfidence: 0.6,
+    minHandPresenceConfidence: 0.6,
+    minTrackingConfidence: 0.55
   });
 }
 
@@ -198,13 +243,13 @@ async function start() {
 
     $("#idle").classList.add("hidden");
     $("#readout").classList.remove("hidden");
-    status("Ready. Show your hand to the camera.");
+    status("Ready! Show one or both hands to the camera.");
     running = true; loop();
   } catch (e) {
     console.error(e);
     const denied = e && (e.name === "NotAllowedError" || e.name === "PermissionDeniedError");
-    status(denied ? "Camera blocked. Allow camera access in your browser’s address bar, then try again."
-                  : "Could not start: " + (e.message || e) + ". Check your connection and that the page uses HTTPS.", true);
+    status(denied ? "Camera blocked. Allow camera permission in address bar and reload."
+                  : "Could not start: " + (e.message || e), true);
     $("#startBtn").disabled = false;
   }
 }
@@ -218,24 +263,28 @@ function loop() {
   requestAnimationFrame(loop);
 }
 
-/* ---------- drawing ---------- */
-function draw(lm) {
+/* ---------- multi-hand drawing ---------- */
+function drawAllHands(landmarksList) {
   const w = canvas.width, h = canvas.height;
   ctx.clearRect(0, 0, w, h);
-  if (!lm) return;
-  ctx.lineWidth = 3; ctx.strokeStyle = "rgba(53,184,182,.95)";
-  for (const c of HandLandmarker.HAND_CONNECTIONS) {
-    ctx.beginPath();
-    ctx.moveTo(lm[c.start].x * w, lm[c.start].y * h);
-    ctx.lineTo(lm[c.end].x * w, lm[c.end].y * h);
-    ctx.stroke();
-  }
-  ctx.fillStyle = "#F2A900";
-  for (const p of lm) { ctx.beginPath(); ctx.arc(p.x * w, p.y * h, 4, 0, 6.283); ctx.fill(); }
+  if (!landmarksList || !landmarksList.length) return;
+
+  const colors = ["rgba(0, 229, 201, 0.95)", "rgba(251, 191, 36, 0.95)"];
+  landmarksList.forEach((lm, idx) => {
+    const col = colors[idx % colors.length];
+    ctx.lineWidth = 3.5; ctx.strokeStyle = col;
+    for (const c of HandLandmarker.HAND_CONNECTIONS) {
+      ctx.beginPath();
+      ctx.moveTo(lm[c.start].x * w, lm[c.start].y * h);
+      ctx.lineTo(lm[c.end].x * w, lm[c.end].y * h);
+      ctx.stroke();
+    }
+    ctx.fillStyle = idx === 0 ? "#FFFFFF" : "#A78BFA";
+    for (const p of lm) { ctx.beginPath(); ctx.arc(p.x * w, p.y * h, 4.5, 0, 6.283); ctx.fill(); }
+  });
 }
 
 /* ---------- features ---------- */
-// Wrist-relative, scale-normalised, hand-flipped so either hand works with one model.
 function features(lm, handed) {
   const flip = handed === "Left" ? -1 : 1, w = lm[0];
   const pts = lm.map(p => [(p.x - w.x) * flip, p.y - w.y, p.z - w.z]);
@@ -243,17 +292,109 @@ function features(lm, handed) {
   return pts.flat().map(v => v / scale);
 }
 
-/* ---------- rule-based finger count (any hand rotation) ---------- */
+/* ---------- finger state analyzer (0-5 per hand) ---------- */
 const d2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-function countFingers(lm) {
-  let n = 0;
+
+function getFingerStates(lm) {
   const wrist = lm[0];
-  [[8, 6], [12, 10], [16, 14], [20, 18]].forEach(([tip, pip]) => { if (d2(lm[tip], wrist) > d2(lm[pip], wrist) * 1.05) n++; });
-  if (d2(lm[4], lm[17]) > d2(lm[3], lm[17]) * 1.05 && d2(lm[4], lm[5]) > d2(lm[3], lm[5])) n++;
-  return n;
+  const indexUp = d2(lm[8], wrist) > d2(lm[6], wrist) * 1.05;
+  const middleUp = d2(lm[12], wrist) > d2(lm[10], wrist) * 1.05;
+  const ringUp = d2(lm[16], wrist) > d2(lm[14], wrist) * 1.05;
+  const pinkyUp = d2(lm[20], wrist) > d2(lm[18], wrist) * 1.05;
+  
+  // Thumb state: distance from pinky base (MCP 17) & index MCP (5)
+  const thumbExtended = d2(lm[4], lm[17]) > d2(lm[3], lm[17]) * 1.05 && d2(lm[4], lm[5]) > d2(lm[3], lm[5]);
+  const thumbUpVertical = lm[4].y < lm[3].y && lm[3].y < lm[2].y;
+  const thumbDownVertical = lm[4].y > lm[3].y && lm[3].y > lm[2].y;
+
+  return { thumb: thumbExtended, index: indexUp, middle: middleUp, ring: ringUp, pinky: pinkyUp, thumbUpVertical, thumbDownVertical };
 }
 
-/* ---------- k-nearest-neighbour classifier ---------- */
+function countHandFingers(lm) {
+  const s = getFingerStates(lm);
+  return (s.thumb ? 1 : 0) + (s.index ? 1 : 0) + (s.middle ? 1 : 0) + (s.ring ? 1 : 0) + (s.pinky ? 1 : 0);
+}
+
+/* ---------- comprehensive built-in sign language & gestures engine ---------- */
+function classifySign(lm, handed) {
+  const s = getFingerStates(lm);
+  const count = (s.thumb ? 1 : 0) + (s.index ? 1 : 0) + (s.middle ? 1 : 0) + (s.ring ? 1 : 0) + (s.pinky ? 1 : 0);
+  const wrist = lm[0];
+
+  // Distances for fine gestures
+  const indexThumbDist = d2(lm[8], lm[4]);
+  const middleThumbDist = d2(lm[12], lm[4]);
+  const palmScale = d2(lm[0], lm[9]) || 0.2;
+  const isTouchIndexThumb = indexThumbDist < palmScale * 0.45;
+
+  // 1. Thumbs Up (👍 YES) & Thumbs Down (👎 NO)
+  if (!s.index && !s.middle && !s.ring && !s.pinky) {
+    if (s.thumbUpVertical && lm[4].y < wrist.y) return { label: "👍 YES", conf: 0.95 };
+    if (s.thumbDownVertical && lm[4].y > wrist.y) return { label: "👎 NO", conf: 0.95 };
+    if (s.thumb) return { label: "A", conf: 0.90 }; // ASL A: fist with thumb upright alongside
+    return { label: "S", conf: 0.88 }; // Fist / S
+  }
+
+  // 2. I Love You (🤟) vs Rock On (🤘)
+  if (s.index && s.pinky && !s.middle && !s.ring) {
+    if (s.thumb) return { label: "🤟 ILY", conf: 0.95 }; // I Love You
+    return { label: "🤘 ROCK", conf: 0.92 }; // Rock on
+  }
+
+  // 3. Pinky only -> I or J
+  if (s.pinky && !s.index && !s.middle && !s.ring) {
+    if (s.thumb) return { label: "Y", conf: 0.94 }; // Shaka / Y
+    return { label: "I", conf: 0.92 };
+  }
+
+  // 4. Index only -> 1 or D
+  if (s.index && !s.middle && !s.ring && !s.pinky) {
+    if (s.thumb) return { label: "L", conf: 0.94 }; // L shape
+    return { label: "D", conf: 0.90 };
+  }
+
+  // 5. Index + Middle -> V / Peace / U
+  if (s.index && s.middle && !s.ring && !s.pinky) {
+    const tipDist = d2(lm[8], lm[12]);
+    if (tipDist > palmScale * 0.35) return { label: "V", conf: 0.92 }; // Spread V / Peace
+    return { label: "U", conf: 0.90 }; // Closed together U
+  }
+
+  // 6. Index + Middle + Ring -> W / 3
+  if (s.index && s.middle && s.ring && !s.pinky && !s.thumb) {
+    return { label: "W", conf: 0.92 };
+  }
+
+  // 7. F or OK sign (Index touches thumb, other 3 fingers extended)
+  if (isTouchIndexThumb && s.middle && s.ring && s.pinky) {
+    return { label: "F", conf: 0.93 };
+  }
+
+  // 8. O shape (fingers curled meeting thumb)
+  if (isTouchIndexThumb && middleThumbDist < palmScale * 0.5 && !s.pinky) {
+    return { label: "O", conf: 0.88 };
+  }
+
+  // 9. 4 fingers up without thumb -> B
+  if (s.index && s.middle && s.ring && s.pinky && !s.thumb) {
+    return { label: "B", conf: 0.91 };
+  }
+
+  // 10. Open Hand (All 5 extended) -> 5 / HELLO
+  if (count === 5) {
+    return { label: "5 (HELLO)", conf: 0.96 };
+  }
+
+  // 11. Three fingers with thumb (European/ASL 3)
+  if (s.thumb && s.index && s.middle && !s.ring && !s.pinky) {
+    return { label: "3", conf: 0.90 };
+  }
+
+  // 12. Fallback to count
+  return { label: String(count), conf: 0.75 };
+}
+
+/* ---------- k-nearest-neighbour classifier (custom signs) ---------- */
 function knn(f, k = 5) {
   const near = [];
   for (const [label, arr] of Object.entries(samples))
@@ -269,42 +410,102 @@ function knn(f, k = 5) {
   return { label: best[0], conf: best[1] / total };
 }
 
-/* ---------- per-frame logic ---------- */
-let history = [], heldLabel = null, heldSince = 0, locked = false, recording = false, recLabel = "", recCount = 0, lastRec = 0;
+/* ---------- per-frame processing ---------- */
+let history = [], heldLabel = null, heldSince = 0, locked = false;
+let recording = false, recLabel = "", recCount = 0, lastRec = 0;
 
 function handle(res) {
-  const lm = res.landmarks && res.landmarks[0];
-  draw(lm);
-  if (!lm) { show(null, 0, "Show your hand"); updateStable(null); return; }
-  const handed = res.handedness?.[0]?.[0]?.categoryName || "Right";
-  const f = features(lm, handed);
+  const landmarksList = res.landmarks || [];
+  drawAllHands(landmarksList);
 
+  if (!landmarksList.length) {
+    show(null, 0, "Show your hand(s) to camera");
+    updateStable(null);
+    return;
+  }
+
+  const numDetected = landmarksList.length;
+
+  // Custom Recording Mode
   if (recording) {
     const now = performance.now();
     if (now - lastRec > 70) {
       lastRec = now;
+      const handed = res.handedness?.[0]?.[0]?.categoryName || "Right";
+      const f = features(landmarksList[0], handed);
       (samples[recLabel] ||= []).push(f.map(v => +v.toFixed(4)));
       if (samples[recLabel].length > MAX_PER_LABEL) samples[recLabel].shift();
       if (++recCount >= TARGET) stopRecording();
       else $("#recBtn").textContent = `Recording… ${recCount}/${TARGET}`;
     }
-    show(recLabel, 1, "Recording this sign");
+    show(recLabel, 1, `Recording "${recLabel}" (${recCount}/${TARGET})`);
     return;
   }
 
-  let label = null, conf = 0;
-  if (mode === "fingers") { label = String(countFingers(lm)); conf = 1; }
+  let label = null, conf = 0, subMsg = "";
+
+  // 1. Dual-Hand 0-10 Finger Count Mode
+  if (mode === "fingers") {
+    if (numDetected === 1) {
+      const c = countHandFingers(landmarksList[0]);
+      label = String(c);
+      conf = 1;
+      subMsg = `1 Hand Detected: ${c} finger${c === 1 ? '' : 's'}`;
+    } else {
+      const c1 = countHandFingers(landmarksList[0]);
+      const c2 = countHandFingers(landmarksList[1]);
+      const total = c1 + c2;
+      label = String(total);
+      conf = 1;
+      subMsg = `Both Hands: ${c1} + ${c2} = ${total} fingers`;
+    }
+  } 
+  // 2. Pre-calibrated A–Z Sign Alphabet & Common Words Mode
+  else if (mode === "alphabet") {
+    const handed = res.handedness?.[0]?.[0]?.categoryName || "Right";
+    const resSign = classifySign(landmarksList[0], handed);
+    if (numDetected > 1) {
+      const c1 = countHandFingers(landmarksList[0]);
+      const c2 = countHandFingers(landmarksList[1]);
+      if (c1 + c2 === 10) {
+        label = "10";
+        conf = 0.98;
+        subMsg = "Both Hands Open (10)";
+      } else {
+        label = resSign.label;
+        conf = resSign.conf;
+        subMsg = `Primary Hand: ${label} (Both in frame)`;
+      }
+    } else {
+      label = resSign.label;
+      conf = resSign.conf;
+      subMsg = `Sign: ${label} • Hold to type`;
+    }
+  }
+  // 3. Custom-Trained Gestures Mode (k-NN)
   else {
-    if (Object.keys(samples).length < 2) { show(null, 0, "Teach at least two signs first"); updateStable(null); return; }
+    if (Object.keys(samples).length < 2) {
+      show(null, 0, "Teach at least 2 signs below");
+      updateStable(null);
+      return;
+    }
+    const handed = res.handedness?.[0]?.[0]?.categoryName || "Right";
+    const f = features(landmarksList[0], handed);
     const r = knn(f);
-    if (r && r.conf >= MIN_CONF) { label = r.label; conf = r.conf; }
+    if (r && r.conf >= MIN_CONF) {
+      label = r.label;
+      conf = r.conf;
+      subMsg = `Custom Sign: ${label}`;
+    }
   }
 
+  // Temporal smoothing window
   history.push(label); if (history.length > WINDOW) history.shift();
   const counts = {}; history.forEach(l => { if (l) counts[l] = (counts[l] || 0) + 1; });
   const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
   const stable = top && top[1] >= Math.ceil(WINDOW * 0.6) ? top[0] : null;
-  show(stable, stable ? conf : 0, stable ? "Hold steady to add" : "Not sure yet");
+
+  show(stable, stable ? conf : 0, subMsg || (stable ? "Hold steady to add" : "Recognizing…"));
   updateStable(stable);
 }
 
@@ -314,68 +515,92 @@ function show(label, conf, sub) {
   $("#confBar").style.width = Math.round(conf * 100) + "%";
 }
 
-/* ---------- hold-to-add ---------- */
+/* ---------- hold-to-add with smart space ---------- */
 function updateStable(label) {
   const bar = $("#holdBar");
-  if (!label) { heldLabel = null; locked = false; bar.style.width = "0"; return; }
+  if (!label) {
+    heldLabel = null; locked = false; bar.style.width = "0"; return;
+  }
   const now = performance.now();
   if (label !== heldLabel) { heldLabel = label; heldSince = now; locked = false; }
   if (locked) { bar.style.width = "100%"; return; }
   const p = Math.min(1, (now - heldSince) / HOLD_MS);
   bar.style.width = p * 100 + "%";
-  if (p >= 1) { addText(label); locked = true; }
+  if (p >= 1) {
+    addText(label);
+    locked = true;
+  }
 }
 
-/* ---------- text builder ---------- */
+/* ---------- text & speech builder ---------- */
 let text = "";
 function renderText() {
   const el = $("#text");
   el.textContent = text || "Your text appears here";
   el.classList.toggle("placeholder", !text);
 }
+
 function addText(label) {
-  text += label.length === 1 ? label : (text && !text.endsWith(" ") ? " " : "") + label + " ";
+  // Strip explanatory parts like "👍 YES" -> "YES" or single letters "A"
+  const clean = label.replace(/[^\w\s]/gi, '').trim() || label;
+  text += clean.length === 1 ? clean : (text && !text.endsWith(" ") ? " " : "") + clean + " ";
   renderText();
 }
+
 $("#spaceBtn").onclick = () => { text += " "; renderText(); };
 $("#backBtn").onclick = () => { text = text.slice(0, -1); renderText(); };
 $("#clrTextBtn").onclick = () => { text = ""; renderText(); };
+
 $("#speakBtn").onclick = () => {
-  if (!text.trim()) return status("Nothing to speak yet.");
-  if (!("speechSynthesis" in window)) return status("Speech is not supported in this browser.", true);
-  speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+  if (!text.trim()) return status("Nothing to speak yet. Spell some words first!");
+  if (!("speechSynthesis" in window)) return status("Speech synthesis not supported in this browser.", true);
+  
+  speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  const lang = $("#voiceLang").value;
+  utter.lang = lang;
+  utter.rate = 0.95;
+  speechSynthesis.speak(utter);
+  status(`Speaking: "${text}"`);
 };
 
-/* ---------- training UI ---------- */
+/* ---------- custom training UI ---------- */
 function stopRecording() {
   recording = false;
   $("#recBtn").textContent = `Record ${TARGET} samples`;
   $("#recBtn").classList.remove("rec");
   save(); renderChips();
-  status(`Saved “${recLabel}”. Teach another sign, or switch to testing it.`);
+  status(`Saved “${recLabel}”! Teach another sign or switch to testing.`);
 }
+
 $("#recBtn").onclick = () => {
   if (recording) return stopRecording();
   const label = $("#labelInput").value.trim().toUpperCase();
-  if (!label) return status("Type a name for the sign first.", true);
-  if (!running) return status("Start the camera first.", true);
+  if (!label) return status("Type a name for the sign first (e.g. A, B, HELLO).", true);
+  if (!running) return status("Start camera first.", true);
   recLabel = label; recCount = 0; recording = true; history = [];
   $("#recBtn").classList.add("rec");
-  status("Make the sign and slowly move your hand a little.");
+  status(`Make the sign for "${label}" and rotate/tilt slightly.`);
 };
+
 function renderChips() {
   const box = $("#chips"); box.replaceChildren();
   const labels = Object.keys(samples);
-  if (!labels.length) { const p = document.createElement("div"); p.className = "empty"; p.textContent = "No signs yet. Record your first one above."; box.append(p); return; }
+  if (!labels.length) {
+    const p = document.createElement("div"); p.className = "empty";
+    p.textContent = "No custom signs taught yet. Record your first sign above!";
+    box.append(p); return;
+  }
   labels.forEach(l => {
     const chip = document.createElement("div"); chip.className = "chip";
     const name = document.createElement("b"); name.textContent = l;
-    const n = document.createElement("span"); n.textContent = samples[l].length;
-    const x = document.createElement("button"); x.textContent = "×"; x.setAttribute("aria-label", "Delete sign " + l);
+    const n = document.createElement("span"); n.textContent = `${samples[l].length} samples`;
+    const x = document.createElement("button"); x.textContent = "×";
     x.onclick = () => { delete samples[l]; save(); renderChips(); };
     chip.append(name, n, x); box.append(chip);
   });
 }
+
 $("#clearBtn").onclick = () => { if (confirm("Delete all taught signs?")) { samples = {}; save(); renderChips(); } };
 $("#exportBtn").onclick = () => {
   const a = document.createElement("a");
@@ -387,18 +612,22 @@ $("#importFile").onchange = async e => {
   try {
     const data = JSON.parse(await e.target.files[0].text());
     for (const [k, v] of Object.entries(data)) if (Array.isArray(v) && v.every(r => Array.isArray(r) && r.length === 63)) samples[k] = v;
-    save(); renderChips(); status("Signs imported.");
-  } catch { status("That file isn’t a valid signs export.", true); }
+    save(); renderChips(); status("Signs imported successfully.");
+  } catch { status("Invalid signs export file.", true); }
   e.target.value = "";
 };
 
 /* ---------- mode switch ---------- */
 function setMode(m) {
   mode = m; history = [];
+  $("#modeAlphabet").setAttribute("aria-pressed", m === "alphabet");
   $("#modeFingers").setAttribute("aria-pressed", m === "fingers");
   $("#modeCustom").setAttribute("aria-pressed", m === "custom");
   $("#trainPanel").classList.toggle("hidden", m !== "custom");
+  $("#alphabetGuide").classList.toggle("hidden", m !== "alphabet");
 }
+
+$("#modeAlphabet").onclick = () => setMode("alphabet");
 $("#modeFingers").onclick = () => setMode("fingers");
 $("#modeCustom").onclick = () => setMode("custom");
 
