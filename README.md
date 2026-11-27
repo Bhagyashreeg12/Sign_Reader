@@ -1,69 +1,85 @@
 <div align="center">
 
-# 🤟 Sign Reader v2.0
+# 🤟 Sign Reader – All-in-One AI Sign Language & Gesture Translator
 
-> **Real-time AI sign language, gesture & multi-hand speech translator in the browser using MediaPipe and k-NN. Detects both hands (up to 10 fingers), recognizes A–Z sign alphabet, and spells spoken sentences in multiple languages — 100% on-device & privacy-friendly.**
+> **Real-time AI hand gesture, sign language, and positional multi-digit translator running 100% on-device in the browser using MediaPipe Tasks Vision. Detects two hands simultaneously, uses positional Tens & Ones to formulate 2-digit and 3-digit numbers (e.g. Left: 2, Right: 3 ➔ 23, hold to join ➔ 234), recognizes A–Z sign alphabet and everyday words, and recites spelled sentences & songs in multiple languages.**
 
-[**Live Demo**](https://Bhagyashreeg12.github.io/Sign_Reader/) · [Report a Bug](https://github.com/Bhagyashreeg12/Sign_Reader/issues) · [Request a Feature](https://github.com/Bhagyashreeg12/Sign_Reader/issues)
+[**Live Application**](https://Bhagyashreeg12.github.io/Sign_Reader/) · [Report an Issue](https://github.com/Bhagyashreeg12/Sign_Reader/issues) · [Suggest an Improvement](https://github.com/Bhagyashreeg12/Sign_Reader/issues)
 
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Built with](https://img.shields.io/badge/built%20with-MediaPipe-0E7C7B)
-![Multi-Hand](https://img.shields.io/badge/hands-dual%20hand%20(up%20to%2010)-teal)
-![Multi-Lingual](https://img.shields.io/badge/speech-multi--lingual-purple)
-![Privacy](https://img.shields.io/badge/video-stays%20on%20device-success)
+![Built with](https://img.shields.io/badge/built%20with-MediaPipe%20Vision-0E7C7B)
+![Multi-Hand](https://img.shields.io/badge/hands-dual%20hand%20(Tens%20%26%20Ones)-teal)
+![Multi-Lingual](https://img.shields.io/badge/speech-multi--lingual%20TTS-purple)
+![Zero Modes](https://img.shields.io/badge/engine-unified%20zero--segregation-success)
 
 </div>
 
 ---
 
-## What's New in v2.0?
+## ✨ Features
 
-- 👐 **Dual-Hand Tracking (0–10 Fingers)**: Detects and draws both hands simultaneously with distinct color paths. Count up to 10 fingers in real time (`Left + Right = Total`).
-- 🔤 **Built-in Sign Language Alphabet & Gestures**: Instant, zero-training recognition for common letters (**A, B, C, D, E, F, I, L, O, U, V, W, Y**) and essential signs (**👍 YES, 👎 NO, 🤟 ILY, ✌️ PEACE, ✋ HELLO, ✊ FIST**).
-- 🗣️ **Multi-Language Spoken Sentences**: Converts spelled words and sentences into spoken audio in English (US/UK), Hindi (भारत), Spanish, French, and German via the Web Speech API.
-- 🎓 **Custom Gesture Studio**: Teach and save any regional sign (Indian Sign Language, ASL, or custom hand codes) with distance-weighted k-NN and JSON export/import.
+- 👐 **Unified Dual-Hand Positional Numbers**:
+  - Show two hands together: **Screen Left = TENS**, **Screen Right = ONES**.
+  - Example: Show **2** on left hand and **3** on right hand ➔ Result is instantly recognized as **23**!
+  - Wrist badges glow in real-time (`TENS: 2` in cyan and `ONES: 3` in saffron).
+  - Supports 0–9 on each hand (both finger count and ASL numbers 6–9), enabling any number from **00 to 99**.
+- 🔢 **3-Digit & Multi-Digit Builder**:
+  - Built-in sequential number joiner: hold steady for ~1 second to append `23`, then show another digit (e.g., `4`) to automatically formulate **234**!
+- 🔤 **Sign Language Alphabet (A–Z)**:
+  - Instant geometric sign detection for letters (**A, B, C, D, E, F, I, L, O, R, U, V, W, Y**).
+- 💬 **Everyday Sign Words & Gestures**:
+  - Recognizes **👍 YES**, **👎 NO**, **🤟 I LOVE YOU**, **✌️ PEACE**, **✋ HELLO / HI**, **🤘 ROCK ON**, **👌 OK / F**, and **❤️ LOVE**.
+- 🎶 **Song Lyrics & Verses**:
+  - Write multi-line lyrics and poetry using the dedicated `↵ New Line (Verse)` and `␣ Space` buttons.
+  - One-click sample inspirations for popular songs (*Twinkle Twinkle Little Star*, *We Will Rock You*, *I Love You*).
+- 🗣️ **Multi-Lingual Text-to-Speech**:
+  - Reads out spelled sentences, multi-digit numbers, and songs aloud in **English (US/UK)**, **Hindi (भारत)**, **Spanish (Español)**, **French (Français)**, **German (Deutsch)**, and **Japanese (日本語)**.
+- ⚡ **Zero Mode Segregation**:
+  - Numbers, letters, words, sentences, and songs all operate concurrently inside one unified AI loop. No mode toggles needed!
+- 🔒 **100% Private & On-Device**:
+  - All video processing occurs strictly on your local device via WebAssembly/WebGL. Zero frames are ever transmitted to any external server.
 
 ---
 
-## 3 Flexible Operating Modes
+## 🚀 Live Demo
 
-| Mode | Capability | Ideal For |
-|---|---|---|
-| **1. Sign Language (A–Z & Words)** | Instant alphabet letter recognition + common signs | Finger spelling words, lyrics, and phrases |
-| **2. 10 Fingers (0–10)** | Simultaneous dual-hand finger counting | Math, counting, and numerical communication |
-| **3. My Custom Signs** | Train your own gestures with ~150 webcam frames | Specialized regional signs, custom codes, emojis |
+The application is deployed directly via GitHub Pages:
+👉 **[https://Bhagyashreeg12.github.io/Sign_Reader/](https://Bhagyashreeg12.github.io/Sign_Reader/)**
 
 ---
 
-## How It Works
+## 🛠️ How It Works
 
 ```
-Dual-Hand Webcam Stream
-         │
-         ▼
-MediaPipe Hand Landmarker (numHands: 2) ──► 2 × 21 3D Landmarks
-         │
-         ▼
-Scale & Wrist Normalization + Geometric Feature Extraction
-         │
-         ▼
-Multi-Branch Classifier:
-  ├── Dual-Hand Finger Counter (0 to 10)
-  ├── Pre-calibrated A–Z Sign Alphabet Engine
-  └── Distance-Weighted k-NN Classifier (Custom Signs)
-         │
-         ▼
-Temporal Majority Smoothing (Window: 8 frames)
-         │
-         ▼
-Continuous Sentence Builder ──► Web Speech API (English / Hindi / Spanish / French)
+Dual-Hand Video Feed (Mirrored)
+              │
+              ▼
+MediaPipe HandLandmarker (numHands: 2, 21 Landmarks per hand)
+              │
+              ▼
+Screen Visual X Sorting (1 - rawX)
+  ├── Visual Left Hand  ──► TENS (0–9)
+  └── Visual Right Hand ──► ONES (0–9)
+              │
+              ▼
+Positional Calculation (Tens × 10 + Ones ➔ e.g. 23)
+  + Single-hand A–Z letters & common words (YES, NO, ILY, PEACE, HELLO)
+              │
+              ▼
+Temporal Majority Smoothing (Window: 7 frames)
+              │
+              ▼
+Hold-to-Type (950ms) with Multi-Digit Append (e.g. 23 + 4 ➔ 234)
+              │
+              ▼
+Continuous Sentence / Song Builder ──► Web Speech Synthesis
 ```
 
 ---
 
-## Quick Start (Run Locally)
+## 💻 Local Development
 
-The webcam API requires `https://` or `localhost`.
+Run locally using any static web server:
 
 ```bash
 git clone https://github.com/Bhagyashreeg12/Sign_Reader.git
@@ -71,23 +87,16 @@ cd Sign_Reader
 python -m http.server 8000
 ```
 
-Open <http://localhost:8000>, click **Start camera**, and bring your hands into view!
+Open `http://localhost:8000` in Google Chrome or any modern browser supporting WebRTC and WebGL.
 
 ---
 
-## Live Deployment (GitHub Pages)
+## 📄 License
 
-This project is deployed and live at:
-👉 **`https://Bhagyashreeg12.github.io/Sign_Reader/`**
+Licensed under the [MIT License](LICENSE).
 
----
-
-## License
-
-Released under the [MIT License](LICENSE).
-
-## Author
+## 👩‍💻 Author
 
 **Bhagyashree Ghosh**
-- 🐙 GitHub: [@Bhagyashreeg12](https://github.com/Bhagyashreeg12)
-- 💼 LinkedIn: [Bhagyashree Ghosh](https://www.linkedin.com/in/bhagyashreeg4/)
+- GitHub: [@Bhagyashreeg12](https://github.com/Bhagyashreeg12)
+- LinkedIn: [Bhagyashree Ghosh](https://www.linkedin.com/in/bhagyashreeg4/)

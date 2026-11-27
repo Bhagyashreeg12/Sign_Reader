@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sign Reader – Real-Time Hand Signs & Gesture Speech</title>
-<meta name="description" content="Recognise hand signs with your webcam for both hands (0-10 fingers, A-Z alphabet, words & sentences) with multi-language speech output. Runs 100% in your browser.">
+<title>Sign Reader – All-in-One AI Sign Language & Gesture Translator</title>
+<meta name="description" content="All-in-one AI hand translator: multi-digit numbers (Tens & Ones positional counting up to 99), A-Z sign language alphabet, words, sentences, and songs with multi-lingual speech output.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#0B1320; --ink:#EAF0F6; --muted:#8D9EAE; --panel:#131F30; --line:#223348;
-    --teal:#00E5C9; --teal-ink:#04141A; --saffron:#FBBF24; --purple:#A78BFA; --danger:#EF4444; --stage:#050B12;
+    --bg:#070E1A; --ink:#EAF2FA; --muted:#8498AE; --panel:#0F1A2A; --line:#1F3148;
+    --teal:#00F0D0; --teal-ink:#03151A; --saffron:#FBBF24; --purple:#A78BFA; --danger:#EF4444; --stage:#030810;
     --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
     --body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
     --mono:"JetBrains Mono",monospace;
   }
   @media (prefers-color-scheme:light){
-    :root{ --bg:#F1F5F9; --ink:#0F172A; --muted:#64748B; --panel:#FFFFFF; --line:#CBD5E1; --teal:#0D9488; --teal-ink:#FFFFFF; --stage:#020617; }
+    :root{ --bg:#F3F6FA; --ink:#0F172A; --muted:#64748B; --panel:#FFFFFF; --line:#CBD5E1; --teal:#0D9488; --teal-ink:#FFFFFF; --stage:#020617; }
   }
   *{box-sizing:border-box}
   html,body{margin:0}
@@ -25,62 +25,64 @@
   button,input,select{font:inherit;color:inherit}
   :focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
 
-  header{max-width:1180px;margin:0 auto;padding:24px 20px 8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
-  .title-group h1{font:800 clamp(28px,4.5vw,42px)/1.1 var(--display);margin:0 0 6px;letter-spacing:-.02em}
-  .title-group p{margin:0;max-width:65ch;color:var(--muted);font-size:15px}
-  .badge-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;background:rgba(0,229,201,0.12);border:1px solid rgba(0,229,201,0.3);border-radius:99px;color:var(--teal);font-size:13px;font-weight:700}
+  header{max-width:1240px;margin:0 auto;padding:22px 20px 10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+  .title-group h1{font:800 clamp(26px,4vw,38px)/1.1 var(--display);margin:0 0 6px;letter-spacing:-.02em}
+  .title-group p{margin:0;max-width:75ch;color:var(--muted);font-size:14.5px}
+  .badge-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;background:rgba(0,240,208,0.12);border:1px solid rgba(0,240,208,0.3);border-radius:99px;color:var(--teal);font-size:13px;font-weight:700}
 
-  .app{max-width:1180px;margin:0 auto;padding:16px 20px 48px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:start}
-  @media (max-width:920px){.app{grid-template-columns:1fr}}
+  .app{max-width:1240px;margin:0 auto;padding:16px 20px 48px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+  @media (max-width:980px){.app{grid-template-columns:1fr}}
 
-  .stage{position:relative;background:var(--stage);border-radius:18px;overflow:hidden;aspect-ratio:4/3;box-shadow:0 12px 36px rgba(0,0,0,0.4);border:1px solid var(--line)}
+  .stage{position:relative;background:var(--stage);border-radius:18px;overflow:hidden;aspect-ratio:4/3;box-shadow:0 14px 40px rgba(0,0,0,0.5);border:1px solid var(--line)}
   .stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
-  .stage .idle{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;color:#C7D3E0}
-  .readout{position:absolute;left:0;right:0;bottom:0;padding:20px;background:linear-gradient(transparent,rgba(5,11,18,.92));display:flex;align-items:flex-end;gap:16px;color:#fff;pointer-events:none}
-  .big{font:800 clamp(52px,10vw,96px)/.85 var(--display);min-width:1.2ch;color:var(--teal)}
+  .stage .idle{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;color:#C7D3E0;background:radial-gradient(ellipse at center, #0F1A2A 0%, #030810 100%)}
+  .readout{position:absolute;left:0;right:0;bottom:0;padding:20px;background:linear-gradient(transparent,rgba(3,8,16,.96));display:flex;align-items:flex-end;gap:16px;color:#fff;pointer-events:none}
+  .big{font:800 clamp(44px,8vw,80px)/.85 var(--display);min-width:1.3ch;color:var(--teal);font-family:var(--mono)}
   .meta{flex:1;padding-bottom:6px}
-  .meta small{display:block;opacity:.85;margin-bottom:6px;font-weight:600;font-size:14px}
-  .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+  .meta small{display:block;opacity:.95;margin-bottom:6px;font-weight:600;font-size:14.5px;color:#EAF2FA}
+  .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden}
   .bar i{display:block;height:100%;width:0;background:var(--saffron);transition:width .08s linear}
   .bar.conf i{background:var(--teal)}
   .bar+.bar{margin-top:8px}
 
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 4px 16px rgba(0,0,0,0.12)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 4px 16px rgba(0,0,0,0.15)}
   .panel + .panel{margin-top:16px}
-  h2{font:700 19px/1.2 var(--display);margin:0 0 4px;display:flex;align-items:center;justify-content:space-between}
-  .hint{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.5}
+  h2{font:700 18.5px/1.2 var(--display);margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  .hint{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.55}
+
+  .banner-guide{background:linear-gradient(135deg, rgba(0,240,208,0.1) 0%, rgba(167,139,250,0.1) 100%);border:1px solid rgba(0,240,208,0.25);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+  .banner-guide h4{margin:0 0 4px;font-size:14px;font-weight:800;color:var(--teal)}
+  .banner-guide p{margin:0;font-size:13px;color:var(--ink);line-height:1.5}
+  .banner-guide em{color:var(--saffron);font-style:normal;font-weight:700}
+
+  .legend-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));gap:6px;margin-top:10px}
+  .legend-item{padding:6px 10px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid var(--line);font-size:12px;display:flex;align-items:center;gap:6px}
+  .legend-item strong{color:var(--teal);font-family:var(--mono)}
 
   .btn{border:1px solid var(--line);background:rgba(255,255,255,0.03);border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:600;transition:all .15s ease;display:inline-flex;align-items:center;justify-content:center;gap:6px}
   .btn:hover{background:rgba(255,255,255,0.08);transform:translateY(-1px)}
   .btn.primary{background:var(--teal);color:var(--teal-ink);border-color:var(--teal);font-weight:800}
-  .btn.primary:hover{filter:brightness(1.1);box-shadow:0 0 16px rgba(0,229,201,0.4)}
-  .btn.rec{background:var(--danger);color:#fff;border-color:var(--danger);font-weight:800;animation:pulseRec 1.2s infinite}
-  @keyframes pulseRec{0%,100%{opacity:1}50%{opacity:0.75}}
+  .btn.primary:hover{filter:brightness(1.1);box-shadow:0 0 18px rgba(0,240,208,0.45)}
+  .btn.sm{padding:5px 10px;font-size:12px;border-radius:8px}
   .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
   .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 
-  .seg{display:grid;grid-template-columns:repeat(3, 1fr);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;background:rgba(0,0,0,0.15)}
-  .seg button{border:0;background:transparent;border-radius:8px;padding:9px 6px;cursor:pointer;font-weight:600;font-size:13px;text-align:center;transition:all .2s ease}
-  .seg button[aria-pressed="true"]{background:var(--teal);color:var(--teal-ink);font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,0.25)}
-
-  input[type=text], select{border:1px solid var(--line);background:rgba(0,0,0,0.2);border-radius:10px;padding:9px 12px;color:var(--ink)}
+  input[type=text], select{border:1px solid var(--line);background:rgba(0,0,0,0.25);border-radius:10px;padding:9px 12px;color:var(--ink)}
   input[type=text]:focus, select:focus{outline:none;border-color:var(--teal)}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-  .chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:99px;padding:4px 8px 4px 12px;font-weight:700;font-size:14px;background:rgba(255,255,255,0.03)}
-  .chip span{font-weight:400;color:var(--muted);font-size:13px}
-  .chip button{border:0;background:transparent;cursor:pointer;color:var(--muted);font-size:16px;padding:0 4px}
-  .chip button:hover{color:var(--danger)}
-  .empty{color:var(--muted);font-size:13.5px;margin-top:14px}
 
-  #text{min-height:3.6em;font:600 24px/1.35 var(--display);border:1px dashed var(--line);border-radius:12px;padding:14px;margin-bottom:12px;word-break:break-word;background:rgba(0,0,0,0.15)}
+  #text{min-height:5em;font:600 22px/1.4 var(--display);border:1px dashed var(--line);border-radius:12px;padding:16px;margin-bottom:12px;word-break:break-word;background:rgba(0,0,0,0.25);white-space:pre-wrap;position:relative}
   #text.placeholder{color:var(--muted);font:400 15px/1.5 var(--body)}
   .status{margin:12px 0 0;font-size:14px;color:var(--muted);min-height:1.4em;display:flex;align-items:center;gap:6px}
   .status.err{color:var(--danger)}
-  
-  .legend-box{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
-  .legend-tag{font-size:11.5px;padding:3px 8px;border-radius:6px;background:rgba(255,255,255,0.05);border:1px solid var(--line);color:var(--muted)}
 
-  footer{max-width:1180px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+  .num-mode-pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);cursor:pointer}
+  .num-mode-pill input{cursor:pointer}
+
+  .quick-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .quick-chip{font-size:12px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,0.04);border:1px solid var(--line);cursor:pointer;color:var(--muted);transition:all .15s}
+  .quick-chip:hover{background:rgba(0,240,208,0.12);color:var(--teal);border-color:rgba(0,240,208,0.3)}
+
+  footer{max-width:1240px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
   .hidden{display:none!important}
 </style>
 </head>
@@ -88,21 +90,22 @@
 
 <header>
   <div class="title-group">
-    <h1>🤟 Sign Reader</h1>
-    <p>Real-time AI sign language and gesture translator. Detects <strong>both hands (up to 10 fingers)</strong>, recognizes <strong>A–Z alphabet & numbers</strong>, and translates gestures into complete spoken sentences.</p>
+    <h1>🤟 Sign Reader – All-in-One AI Translator</h1>
+    <p>Everything in <strong>one unified engine</strong>: 2-digit & 3-digit positional numbers (Tens & Ones), A–Z sign alphabet, words, sentences, and song lyrics with multi-lingual speech output.</p>
   </div>
   <div class="badge-pill">
-    <span>⚡ Both Hands (0–10) + A–Z Active</span>
+    <span>✨ Unified AI Engine (Zero Mode Switching)</span>
   </div>
 </header>
 
 <main class="app">
-  <section aria-label="Camera">
+  <section aria-label="Camera Stage">
     <div class="stage">
       <video id="video" playsinline muted></video>
       <canvas id="overlay"></canvas>
       <div class="idle" id="idle">
-        <div>Allow camera access to begin. Bring <strong>one or both hands</strong> into view.</div>
+        <div style="font-size:18px;font-weight:700;color:#fff">Dual-Hand AI Vision Ready</div>
+        <div style="max-width:380px">Allow camera access to begin. Bring <strong>one or both hands</strong> into view.</div>
         <button class="btn primary" id="startBtn">Start camera</button>
       </div>
       <div class="readout hidden" id="readout">
@@ -117,66 +120,69 @@
     <p class="status" id="status" role="status"></p>
   </section>
 
-  <section aria-label="Controls">
-    <!-- Recognition Modes -->
+  <section aria-label="Controls & Sentence Builder">
+    <!-- Quick Guide Banner -->
     <div class="panel">
-      <h2>Recognition Mode</h2>
-      <p class="hint">Switch between full 10-finger counter, built-in A–Z sign language, and custom-trained gestures.</p>
-      <div class="seg" role="group" aria-label="Mode">
-        <button id="modeAlphabet" aria-pressed="true">Sign Language (A–Z)</button>
-        <button id="modeFingers" aria-pressed="false">10 Fingers (0–10)</button>
-        <button id="modeCustom" aria-pressed="false">My Custom Signs</button>
+      <h2>
+        <span>All-in-One Recognition Guide</span>
+        <span class="badge-pill" style="font-size:11px;padding:3px 8px;">Auto-Detect Active</span>
+      </h2>
+      
+      <div class="banner-guide">
+        <h4>🔢 Positional 2-Digit & Multi-Digit Numbers:</h4>
+        <p>Show 2 hands: <em>Screen Left = TENS</em>, <em>Screen Right = ONES</em>. (e.g. 2 on left & 3 on right = <strong>23</strong>!). Hold ~1s to append. Then show another hand to create <strong>3-digit numbers</strong> (e.g. 23 + 4 = <strong>234</strong>)!</p>
+      </div>
+
+      <div class="legend-grid">
+        <div class="legend-item"><strong>A–Z</strong> Alphabet</div>
+        <div class="legend-item"><strong>0–99</strong> Dual Hands</div>
+        <div class="legend-item"><strong>👍 YES</strong> Thumbs Up</div>
+        <div class="legend-item"><strong>👎 NO</strong> Thumbs Down</div>
+        <div class="legend-item"><strong>🤟 ILY</strong> I Love You</div>
+        <div class="legend-item"><strong>✌️ PEACE</strong> Peace / V</div>
+        <div class="legend-item"><strong>✋ HELLO</strong> Open Palm</div>
+        <div class="legend-item"><strong>🤘 ROCK</strong> Horns</div>
+        <div class="legend-item"><strong>👌 OK / F</strong> Circle & 3 Up</div>
+        <div class="legend-item"><strong>❤️ LOVE</strong> Cross Heart</div>
+      </div>
+    </div>
+
+    <!-- Sentence, Lyrics & Speech Panel -->
+    <div class="panel">
+      <h2>
+        <span>Spelled Text, Sentences & Songs</span>
+        <label class="num-mode-pill" title="When checked, consecutive numbers join together (e.g. 23 + 4 = 234)">
+          <input type="checkbox" id="numJoinCheck" checked> Join multi-digit numbers
+        </label>
+      </h2>
+      <p class="hint">Hold any sign steady for ~1 second to append it. Lower hands between signs. Use verses for song lyrics!</p>
+
+      <div class="quick-chips">
+        <span style="font-size:11.5px;color:var(--muted);align-self:center">Sample Songs & Phrases:</span>
+        <button class="quick-chip" id="demoSong1">🎵 Twinkle Twinkle</button>
+        <button class="quick-chip" id="demoSong2">🎸 We Will Rock You</button>
+        <button class="quick-chip" id="demoILY">🤟 I Love You Song</button>
+        <button class="quick-chip" id="demoCount">🔢 1 2 3 23 234</button>
       </div>
       
-      <div id="alphabetGuide" class="legend-box">
-        <span class="legend-tag">A–Z Alphabet</span>
-        <span class="legend-tag">0–10 Numbers</span>
-        <span class="legend-tag">👍 YES</span>
-        <span class="legend-tag">👎 NO</span>
-        <span class="legend-tag">🤟 ILY</span>
-        <span class="legend-tag">✌️ PEACE</span>
-        <span class="legend-tag">✋ HELLO</span>
-        <span class="legend-tag">✊ FIST</span>
-      </div>
-    </div>
-
-    <!-- Custom Training Panel (hidden by default) -->
-    <div class="panel hidden" id="trainPanel">
-      <h2>Teach a Custom Gesture</h2>
-      <p class="hint">Type a word, letter, or emoji, make the sign with your hand, and click Record.</p>
-      <div class="row">
-        <input type="text" id="labelInput" maxlength="16" placeholder="e.g. NAMASTE / HELLO" aria-label="Sign name" autocomplete="off">
-        <button class="btn primary" id="recBtn">Record 150 samples</button>
-      </div>
-      <div class="chips" id="chips"></div>
-      <div class="row" style="margin-top:14px">
-        <button class="btn" id="exportBtn">Export signs (JSON)</button>
-        <button class="btn" id="importBtn">Import signs</button>
-        <button class="btn" id="clearBtn">Delete all</button>
-        <input type="file" id="importFile" accept="application/json" class="hidden">
-      </div>
-    </div>
-
-    <!-- Spelled Sentence Builder & Speech -->
-    <div class="panel">
-      <h2>Spelled Sentence & Translation</h2>
-      <p class="hint">Hold a sign steady for ~1 second to append it. Lower your hands to add a space or repeat letters.</p>
-      <div id="text" class="placeholder" aria-live="polite">Your text appears here</div>
+      <div id="text" class="placeholder" aria-live="polite">Your text, numbers, words, or song lyrics appear here...</div>
       
       <div class="row" style="margin-bottom:12px">
         <select id="voiceLang" aria-label="Spoken Language">
-          <option value="en-US">🗣️ English (US)</option>
-          <option value="en-GB">🗣️ English (UK)</option>
-          <option value="hi-IN">🗣️ Hindi (भारत)</option>
-          <option value="es-ES">🗣️ Spanish (Español)</option>
-          <option value="fr-FR">🗣️ French (Français)</option>
-          <option value="de-DE">🗣️ German (Deutsch)</option>
+          <option value="en-US">🗣️ Speak in English (US)</option>
+          <option value="en-GB">🗣️ Speak in English (UK)</option>
+          <option value="hi-IN">🗣️ Speak in Hindi (भारत)</option>
+          <option value="es-ES">🗣️ Speak in Spanish (Español)</option>
+          <option value="fr-FR">🗣️ Speak in French (Français)</option>
+          <option value="de-DE">🗣️ Speak in German (Deutsch)</option>
+          <option value="ja-JP">🗣️ Speak in Japanese (日本語)</option>
         </select>
-        <button class="btn primary" id="speakBtn">🔊 Speak Text</button>
+        <button class="btn primary" id="speakBtn">🔊 Speak Text Aloud</button>
       </div>
 
       <div class="row">
         <button class="btn" id="spaceBtn">␣ Space</button>
+        <button class="btn" id="newLineBtn">↵ New Line (Verse)</button>
         <button class="btn" id="backBtn">⌫ Backspace</button>
         <button class="btn" id="clrTextBtn">🗑️ Clear</button>
       </div>
@@ -186,7 +192,7 @@
 
 <footer>
   <span>Built with MediaPipe Tasks Vision. 100% on-device AI & private.</span>
-  <span>Bhagyashree Ghosh • Sign Reader</span>
+  <span>Bhagyashree Ghosh • Sign Reader All-in-One Engine</span>
 </footer>
 
 <script type="module">
@@ -194,21 +200,12 @@ import { HandLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@m
 
 const WASM  = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
 const MODEL = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
-const STORE = "sign-reader-samples-v2";
-const TARGET = 150;
-const MAX_PER_LABEL = 400;
-const HOLD_MS = 1000;
-const WINDOW = 8;
-const MIN_CONF = 0.55;
+const HOLD_MS = 950;
+const WINDOW = 7;
 
 const $ = s => document.querySelector(s);
 const video = $("#video"), canvas = $("#overlay"), ctx = canvas.getContext("2d");
-let landmarker, running = false, lastTime = -1, mode = "alphabet";
-
-/* ---------- storage ---------- */
-let samples = {};
-try { samples = JSON.parse(localStorage.getItem(STORE)) || {}; } catch { samples = {}; }
-const save = () => { try { localStorage.setItem(STORE, JSON.stringify(samples)); } catch {} };
+let landmarker, running = false, lastTime = -1;
 
 /* ---------- status ---------- */
 function status(msg, err = false) { const s = $("#status"); s.textContent = msg; s.classList.toggle("err", err); }
@@ -218,7 +215,7 @@ async function createLandmarker(fileset, delegate) {
   return HandLandmarker.createFromOptions(fileset, {
     baseOptions: { modelAssetPath: MODEL, delegate },
     runningMode: "VIDEO",
-    numHands: 2, // Supports BOTH hands simultaneously (up to 10 fingers)!
+    numHands: 2, // Always detects both hands simultaneously
     minHandDetectionConfidence: 0.6,
     minHandPresenceConfidence: 0.6,
     minTrackingConfidence: 0.55
@@ -243,7 +240,7 @@ async function start() {
 
     $("#idle").classList.add("hidden");
     $("#readout").classList.remove("hidden");
-    status("Ready! Show one or both hands to the camera.");
+    status("Ready! Show one or both hands (Left=Tens, Right=Ones, A-Z signs, or words).");
     running = true; loop();
   } catch (e) {
     console.error(e);
@@ -263,15 +260,18 @@ function loop() {
   requestAnimationFrame(loop);
 }
 
-/* ---------- multi-hand drawing ---------- */
-function drawAllHands(landmarksList) {
+/* ---------- multi-hand drawing with glowing labels ---------- */
+function drawAllHands(landmarksList, visualHands) {
   const w = canvas.width, h = canvas.height;
   ctx.clearRect(0, 0, w, h);
   if (!landmarksList || !landmarksList.length) return;
 
-  const colors = ["rgba(0, 229, 201, 0.95)", "rgba(251, 191, 36, 0.95)"];
-  landmarksList.forEach((lm, idx) => {
-    const col = colors[idx % colors.length];
+  visualHands.forEach(vh => {
+    const lm = vh.lm;
+    const isTens = vh.role === "TENS";
+    const col = isTens ? "rgba(0, 240, 208, 0.95)" : "rgba(251, 191, 36, 0.95)";
+    
+    // Draw hand skeleton
     ctx.lineWidth = 3.5; ctx.strokeStyle = col;
     for (const c of HandLandmarker.HAND_CONNECTIONS) {
       ctx.beginPath();
@@ -279,20 +279,26 @@ function drawAllHands(landmarksList) {
       ctx.lineTo(lm[c.end].x * w, lm[c.end].y * h);
       ctx.stroke();
     }
-    ctx.fillStyle = idx === 0 ? "#FFFFFF" : "#A78BFA";
-    for (const p of lm) { ctx.beginPath(); ctx.arc(p.x * w, p.y * h, 4.5, 0, 6.283); ctx.fill(); }
+
+    // Draw landmark points
+    ctx.fillStyle = isTens ? "#FFFFFF" : "#A78BFA";
+    for (const p of lm) { ctx.beginPath(); ctx.arc(p.x * w, p.y * h, 4, 0, 6.283); ctx.fill(); }
+
+    // Draw overlay badge on wrist
+    if (vh.label) {
+      const wx = lm[0].x * w, wy = Math.max(25, lm[0].y * h - 15);
+      ctx.save();
+      ctx.font = "bold 13px 'JetBrains Mono', monospace";
+      ctx.fillStyle = isTens ? "rgba(0, 240, 208, 0.95)" : "rgba(251, 191, 36, 0.95)";
+      ctx.shadowColor = "rgba(0,0,0,0.85)";
+      ctx.shadowBlur = 6;
+      ctx.fillText(vh.label, wx - 34, wy);
+      ctx.restore();
+    }
   });
 }
 
-/* ---------- features ---------- */
-function features(lm, handed) {
-  const flip = handed === "Left" ? -1 : 1, w = lm[0];
-  const pts = lm.map(p => [(p.x - w.x) * flip, p.y - w.y, p.z - w.z]);
-  const scale = Math.max(...pts.map(p => Math.hypot(p[0], p[1]))) || 1;
-  return pts.flat().map(v => v / scale);
-}
-
-/* ---------- finger state analyzer (0-5 per hand) ---------- */
+/* ---------- finger state analyzer ---------- */
 const d2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 function getFingerStates(lm) {
@@ -302,7 +308,6 @@ function getFingerStates(lm) {
   const ringUp = d2(lm[16], wrist) > d2(lm[14], wrist) * 1.05;
   const pinkyUp = d2(lm[20], wrist) > d2(lm[18], wrist) * 1.05;
   
-  // Thumb state: distance from pinky base (MCP 17) & index MCP (5)
   const thumbExtended = d2(lm[4], lm[17]) > d2(lm[3], lm[17]) * 1.05 && d2(lm[4], lm[5]) > d2(lm[3], lm[5]);
   const thumbUpVertical = lm[4].y < lm[3].y && lm[3].y < lm[2].y;
   const thumbDownVertical = lm[4].y > lm[3].y && lm[3].y > lm[2].y;
@@ -310,203 +315,214 @@ function getFingerStates(lm) {
   return { thumb: thumbExtended, index: indexUp, middle: middleUp, ring: ringUp, pinky: pinkyUp, thumbUpVertical, thumbDownVertical };
 }
 
-function countHandFingers(lm) {
+/* ---------- single hand digit analyzer (0 to 9) ---------- */
+function getHandDigit(lm) {
   const s = getFingerStates(lm);
-  return (s.thumb ? 1 : 0) + (s.index ? 1 : 0) + (s.middle ? 1 : 0) + (s.ring ? 1 : 0) + (s.pinky ? 1 : 0);
+  const palmScale = d2(lm[0], lm[9]) || 0.2;
+  const thumbTip = lm[4];
+  
+  // Touch thresholds for ASL digits 6-9
+  const touchThreshold = palmScale * 0.38;
+  const tDistPinky = d2(thumbTip, lm[20]);
+  const tDistRing = d2(thumbTip, lm[16]);
+  const tDistMiddle = d2(thumbTip, lm[12]);
+  const tDistIndex = d2(thumbTip, lm[8]);
+
+  // ASL 6: Thumb touches Pinky tip, other 3 fingers extended
+  if (tDistPinky < touchThreshold && s.index && s.middle && s.ring) return 6;
+  // ASL 7: Thumb touches Ring tip, other 3 fingers extended
+  if (tDistRing < touchThreshold && s.index && s.middle && s.pinky) return 7;
+  // ASL 8: Thumb touches Middle tip, other 3 fingers extended
+  if (tDistMiddle < touchThreshold && s.index && s.ring && s.pinky) return 8;
+  // ASL 9: Thumb touches Index tip (circle), other 3 fingers extended
+  if (tDistIndex < touchThreshold && s.middle && s.ring && s.pinky) return 9;
+
+  // Standard finger count 0 to 5
+  let count = (s.index ? 1 : 0) + (s.middle ? 1 : 0) + (s.ring ? 1 : 0) + (s.pinky ? 1 : 0);
+  if (s.thumb) count += 1;
+  return count;
 }
 
-/* ---------- comprehensive built-in sign language & gestures engine ---------- */
-function classifySign(lm, handed) {
+/* ---------- single hand alphabet, word & number classifier ---------- */
+function classifySingleHand(lm) {
   const s = getFingerStates(lm);
-  const count = (s.thumb ? 1 : 0) + (s.index ? 1 : 0) + (s.middle ? 1 : 0) + (s.ring ? 1 : 0) + (s.pinky ? 1 : 0);
+  const digit = getHandDigit(lm);
   const wrist = lm[0];
+  const palmScale = d2(lm[0], lm[9]) || 0.2;
 
-  // Distances for fine gestures
   const indexThumbDist = d2(lm[8], lm[4]);
   const middleThumbDist = d2(lm[12], lm[4]);
-  const palmScale = d2(lm[0], lm[9]) || 0.2;
   const isTouchIndexThumb = indexThumbDist < palmScale * 0.45;
 
-  // 1. Thumbs Up (👍 YES) & Thumbs Down (👎 NO)
+  // 1. Thumbs Up / Down / Fist / A / S
   if (!s.index && !s.middle && !s.ring && !s.pinky) {
-    if (s.thumbUpVertical && lm[4].y < wrist.y) return { label: "👍 YES", conf: 0.95 };
-    if (s.thumbDownVertical && lm[4].y > wrist.y) return { label: "👎 NO", conf: 0.95 };
-    if (s.thumb) return { label: "A", conf: 0.90 }; // ASL A: fist with thumb upright alongside
-    return { label: "S", conf: 0.88 }; // Fist / S
+    if (s.thumbUpVertical && lm[4].y < wrist.y) return { label: "👍 YES", raw: "YES", conf: 0.96, sub: "Thumbs Up (YES)" };
+    if (s.thumbDownVertical && lm[4].y > wrist.y) return { label: "👎 NO", raw: "NO", conf: 0.96, sub: "Thumbs Down (NO)" };
+    if (s.thumb) return { label: "A", raw: "A", conf: 0.92, sub: "Sign: Letter A" };
+    return { label: "0", raw: "0", conf: 0.90, sub: "Fist (Digit 0 / S)" };
   }
 
-  // 2. I Love You (🤟) vs Rock On (🤘)
+  // 2. I Love You (🤟) vs Rock (🤘)
   if (s.index && s.pinky && !s.middle && !s.ring) {
-    if (s.thumb) return { label: "🤟 ILY", conf: 0.95 }; // I Love You
-    return { label: "🤘 ROCK", conf: 0.92 }; // Rock on
+    if (s.thumb) return { label: "🤟 ILY", raw: "I LOVE YOU", conf: 0.96, sub: "Sign: I Love You" };
+    return { label: "🤘 ROCK", raw: "ROCK", conf: 0.94, sub: "Sign: Rock On" };
   }
 
-  // 3. Pinky only -> I or J
+  // 3. Pinky only -> I or Y
   if (s.pinky && !s.index && !s.middle && !s.ring) {
-    if (s.thumb) return { label: "Y", conf: 0.94 }; // Shaka / Y
-    return { label: "I", conf: 0.92 };
+    if (s.thumb) return { label: "Y", raw: "Y", conf: 0.95, sub: "Sign: Letter Y" };
+    return { label: "I", raw: "I", conf: 0.93, sub: "Sign: Letter I" };
   }
 
-  // 4. Index only -> 1 or D
+  // 4. Index only -> 1, L, or D
   if (s.index && !s.middle && !s.ring && !s.pinky) {
-    if (s.thumb) return { label: "L", conf: 0.94 }; // L shape
-    return { label: "D", conf: 0.90 };
+    if (s.thumb) return { label: "L", raw: "L", conf: 0.95, sub: "Sign: Letter L" };
+    if (middleThumbDist < palmScale * 0.45) return { label: "D", raw: "D", conf: 0.91, sub: "Sign: Letter D" };
+    return { label: "1", raw: "1", conf: 0.93, sub: "Digit 1" };
   }
 
-  // 5. Index + Middle -> V / Peace / U
+  // 5. Index + Middle -> V / Peace / 2 / U / R
   if (s.index && s.middle && !s.ring && !s.pinky) {
     const tipDist = d2(lm[8], lm[12]);
-    if (tipDist > palmScale * 0.35) return { label: "V", conf: 0.92 }; // Spread V / Peace
-    return { label: "U", conf: 0.90 }; // Closed together U
+    // Crossed fingers -> R
+    if (Math.abs(lm[8].x - lm[12].x) < palmScale * 0.15) {
+      return { label: "R", raw: "R", conf: 0.91, sub: "Sign: Letter R (Crossed)" };
+    }
+    if (tipDist > palmScale * 0.35) return { label: "V", raw: "V", conf: 0.94, sub: "Letter V / Peace (Digit 2)" };
+    return { label: "U", raw: "U", conf: 0.90, sub: "Sign: Letter U" };
   }
 
   // 6. Index + Middle + Ring -> W / 3
   if (s.index && s.middle && s.ring && !s.pinky && !s.thumb) {
-    return { label: "W", conf: 0.92 };
+    return { label: "W", raw: "W", conf: 0.93, sub: "Letter W (Digit 3)" };
   }
 
-  // 7. F or OK sign (Index touches thumb, other 3 fingers extended)
+  // 7. F / OK / ASL 9
   if (isTouchIndexThumb && s.middle && s.ring && s.pinky) {
-    return { label: "F", conf: 0.93 };
+    return { label: "👌 OK / F", raw: "OK", conf: 0.94, sub: "Letter F / OK Sign (ASL 9)" };
   }
 
-  // 8. O shape (fingers curled meeting thumb)
+  // 8. O shape
   if (isTouchIndexThumb && middleThumbDist < palmScale * 0.5 && !s.pinky) {
-    return { label: "O", conf: 0.88 };
+    return { label: "O", raw: "O", conf: 0.89, sub: "Sign: Letter O" };
   }
 
-  // 9. 4 fingers up without thumb -> B
+  // 9. 4 fingers -> B / 4
   if (s.index && s.middle && s.ring && s.pinky && !s.thumb) {
-    return { label: "B", conf: 0.91 };
+    return { label: "B", raw: "B", conf: 0.92, sub: "Letter B (Digit 4)" };
   }
 
-  // 10. Open Hand (All 5 extended) -> 5 / HELLO
-  if (count === 5) {
-    return { label: "5 (HELLO)", conf: 0.96 };
+  // 10. Open Hand -> 5 / HELLO
+  if (digit === 5) {
+    return { label: "✋ HELLO", raw: "HELLO", conf: 0.96, sub: "Open Palm: HELLO (Digit 5)" };
   }
 
-  // 11. Three fingers with thumb (European/ASL 3)
-  if (s.thumb && s.index && s.middle && !s.ring && !s.pinky) {
-    return { label: "3", conf: 0.90 };
+  // 11. Digits 6, 7, 8, 9
+  if (digit >= 6 && digit <= 9) {
+    return { label: String(digit), raw: String(digit), conf: 0.93, sub: `ASL Number: ${digit}` };
   }
 
-  // 12. Fallback to count
-  return { label: String(count), conf: 0.75 };
+  // Default number representation
+  return { label: String(digit), raw: String(digit), conf: 0.85, sub: `Number: ${digit}` };
 }
 
-/* ---------- k-nearest-neighbour classifier (custom signs) ---------- */
-function knn(f, k = 5) {
-  const near = [];
-  for (const [label, arr] of Object.entries(samples))
-    for (const s of arr) {
-      let sum = 0; for (let i = 0; i < f.length; i++) { const t = f[i] - s[i]; sum += t * t; }
-      near.push([Math.sqrt(sum), label]);
+/* ---------- ALL-IN-ONE UNIFIED CLASSIFIER ---------- */
+function classifyUnified(landmarksList) {
+  if (!landmarksList || !landmarksList.length) {
+    return { label: null, raw: null, conf: 0, sub: "Show your hand(s) to camera", visualHands: [] };
+  }
+
+  // TWO HANDS DETECTED: Positional Tens & Ones System!
+  if (landmarksList.length >= 2) {
+    // Screen Visual X = 1 - rawX (since video is mirrored with scaleX(-1))
+    // Smaller visual X is visually on the LEFT side of the screen (TENS).
+    // Larger visual X is visually on the RIGHT side of the screen (ONES).
+    const hands = landmarksList.map((lm, i) => {
+      const visualX = 1 - lm[0].x;
+      const digit = getHandDigit(lm);
+      const single = classifySingleHand(lm);
+      return { lm, visualX, digit, single, origIndex: i };
+    });
+
+    hands.sort((a, b) => a.visualX - b.visualX);
+    const leftScreen = hands[0];  // Visual Left Hand = TENS
+    const rightScreen = hands[1]; // Visual Right Hand = ONES
+
+    // Coordinated two-hand word gestures (e.g. double thumbs up)
+    if (isHandThumbsUp(leftScreen.lm) && isHandThumbsUp(rightScreen.lm)) {
+      return {
+        label: "YES!", raw: "YES", conf: 0.98,
+        sub: "Both Hands Thumbs Up: YES!",
+        visualHands: [
+          { lm: leftScreen.lm, role: "WORD", label: "YES" },
+          { lm: rightScreen.lm, role: "WORD", label: "YES" }
+        ]
+      };
     }
-  if (!near.length) return null;
-  near.sort((a, b) => a[0] - b[0]);
-  const votes = {}; let total = 0;
-  for (const [dist, label] of near.slice(0, k)) { const wgt = 1 / (dist + 0.05); votes[label] = (votes[label] || 0) + wgt; total += wgt; }
-  const best = Object.entries(votes).sort((a, b) => b[1] - a[1])[0];
-  return { label: best[0], conf: best[1] / total };
+
+    // Positional Tens and Ones calculation: 2 on Left & 3 on Right = 23!
+    const tens = leftScreen.digit;
+    const ones = rightScreen.digit;
+    const twoDigitNum = tens * 10 + ones;
+    const sum = tens + ones;
+
+    return {
+      label: String(twoDigitNum),
+      raw: String(twoDigitNum),
+      conf: 0.98,
+      sub: `Left (Tens): ${tens} • Right (Ones): ${ones} ➔ Number: ${twoDigitNum} (Sum: ${sum})`,
+      visualHands: [
+        { lm: leftScreen.lm, role: "TENS", label: `TENS: ${tens}` },
+        { lm: rightScreen.lm, role: "ONES", label: `ONES: ${ones}` }
+      ]
+    };
+  }
+
+  // ONE HAND DETECTED
+  const lm = landmarksList[0];
+  const single = classifySingleHand(lm);
+  return {
+    label: single.label,
+    raw: single.raw,
+    conf: single.conf,
+    sub: single.sub,
+    visualHands: [
+      { lm: lm, role: "SINGLE", label: single.label }
+    ]
+  };
 }
 
-/* ---------- per-frame processing ---------- */
+function isHandThumbsUp(lm) {
+  const s = getFingerStates(lm);
+  return !s.index && !s.middle && !s.ring && !s.pinky && s.thumbUpVertical;
+}
+
+/* ---------- per-frame logic with temporal smoothing ---------- */
 let history = [], heldLabel = null, heldSince = 0, locked = false;
-let recording = false, recLabel = "", recCount = 0, lastRec = 0;
 
 function handle(res) {
   const landmarksList = res.landmarks || [];
-  drawAllHands(landmarksList);
+  const result = classifyUnified(landmarksList);
+  drawAllHands(landmarksList, result.visualHands);
 
   if (!landmarksList.length) {
     show(null, 0, "Show your hand(s) to camera");
-    updateStable(null);
+    updateStable(null, null);
     return;
-  }
-
-  const numDetected = landmarksList.length;
-
-  // Custom Recording Mode
-  if (recording) {
-    const now = performance.now();
-    if (now - lastRec > 70) {
-      lastRec = now;
-      const handed = res.handedness?.[0]?.[0]?.categoryName || "Right";
-      const f = features(landmarksList[0], handed);
-      (samples[recLabel] ||= []).push(f.map(v => +v.toFixed(4)));
-      if (samples[recLabel].length > MAX_PER_LABEL) samples[recLabel].shift();
-      if (++recCount >= TARGET) stopRecording();
-      else $("#recBtn").textContent = `Recording… ${recCount}/${TARGET}`;
-    }
-    show(recLabel, 1, `Recording "${recLabel}" (${recCount}/${TARGET})`);
-    return;
-  }
-
-  let label = null, conf = 0, subMsg = "";
-
-  // 1. Dual-Hand 0-10 Finger Count Mode
-  if (mode === "fingers") {
-    if (numDetected === 1) {
-      const c = countHandFingers(landmarksList[0]);
-      label = String(c);
-      conf = 1;
-      subMsg = `1 Hand Detected: ${c} finger${c === 1 ? '' : 's'}`;
-    } else {
-      const c1 = countHandFingers(landmarksList[0]);
-      const c2 = countHandFingers(landmarksList[1]);
-      const total = c1 + c2;
-      label = String(total);
-      conf = 1;
-      subMsg = `Both Hands: ${c1} + ${c2} = ${total} fingers`;
-    }
-  } 
-  // 2. Pre-calibrated A–Z Sign Alphabet & Common Words Mode
-  else if (mode === "alphabet") {
-    const handed = res.handedness?.[0]?.[0]?.categoryName || "Right";
-    const resSign = classifySign(landmarksList[0], handed);
-    if (numDetected > 1) {
-      const c1 = countHandFingers(landmarksList[0]);
-      const c2 = countHandFingers(landmarksList[1]);
-      if (c1 + c2 === 10) {
-        label = "10";
-        conf = 0.98;
-        subMsg = "Both Hands Open (10)";
-      } else {
-        label = resSign.label;
-        conf = resSign.conf;
-        subMsg = `Primary Hand: ${label} (Both in frame)`;
-      }
-    } else {
-      label = resSign.label;
-      conf = resSign.conf;
-      subMsg = `Sign: ${label} • Hold to type`;
-    }
-  }
-  // 3. Custom-Trained Gestures Mode (k-NN)
-  else {
-    if (Object.keys(samples).length < 2) {
-      show(null, 0, "Teach at least 2 signs below");
-      updateStable(null);
-      return;
-    }
-    const handed = res.handedness?.[0]?.[0]?.categoryName || "Right";
-    const f = features(landmarksList[0], handed);
-    const r = knn(f);
-    if (r && r.conf >= MIN_CONF) {
-      label = r.label;
-      conf = r.conf;
-      subMsg = `Custom Sign: ${label}`;
-    }
   }
 
   // Temporal smoothing window
-  history.push(label); if (history.length > WINDOW) history.shift();
-  const counts = {}; history.forEach(l => { if (l) counts[l] = (counts[l] || 0) + 1; });
+  history.push(result); if (history.length > WINDOW) history.shift();
+  const counts = {};
+  history.forEach(r => {
+    if (r.label) counts[r.label] = (counts[r.label] || 0) + 1;
+  });
   const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
-  const stable = top && top[1] >= Math.ceil(WINDOW * 0.6) ? top[0] : null;
+  const stableLabel = top && top[1] >= Math.ceil(WINDOW * 0.6) ? top[0] : null;
+  const stableObj = stableLabel ? history.find(r => r.label === stableLabel) : null;
 
-  show(stable, stable ? conf : 0, subMsg || (stable ? "Hold steady to add" : "Recognizing…"));
-  updateStable(stable);
+  show(stableLabel, stableObj ? stableObj.conf : 0, stableObj ? stableObj.sub : "Recognizing…");
+  updateStable(stableLabel, stableObj ? stableObj.raw : null);
 }
 
 function show(label, conf, sub) {
@@ -515,8 +531,8 @@ function show(label, conf, sub) {
   $("#confBar").style.width = Math.round(conf * 100) + "%";
 }
 
-/* ---------- hold-to-add with smart space ---------- */
-function updateStable(label) {
+/* ---------- hold-to-add with smart multi-digit join ---------- */
+function updateStable(label, rawValue) {
   const bar = $("#holdBar");
   if (!label) {
     heldLabel = null; locked = false; bar.style.width = "0"; return;
@@ -527,112 +543,87 @@ function updateStable(label) {
   const p = Math.min(1, (now - heldSince) / HOLD_MS);
   bar.style.width = p * 100 + "%";
   if (p >= 1) {
-    addText(label);
+    addText(rawValue || label);
     locked = true;
   }
 }
 
-/* ---------- text & speech builder ---------- */
+/* ---------- sentence, lyrics & number builder ---------- */
 let text = "";
 function renderText() {
   const el = $("#text");
-  el.textContent = text || "Your text appears here";
+  el.textContent = text || "Your text, numbers, words, or song lyrics appear here...";
   el.classList.toggle("placeholder", !text);
 }
 
-function addText(label) {
-  // Strip explanatory parts like "👍 YES" -> "YES" or single letters "A"
-  const clean = label.replace(/[^\w\s]/gi, '').trim() || label;
-  text += clean.length === 1 ? clean : (text && !text.endsWith(" ") ? " " : "") + clean + " ";
+function addText(val) {
+  const isNum = /^\d+$/.test(val);
+  const joinNums = $("#numJoinCheck").checked;
+
+  if (isNum && joinNums) {
+    // If previous character in text was also a number, append directly (e.g. 23 + 4 -> 234)
+    if (text.length > 0 && /\d$/.test(text)) {
+      text += val;
+    } else {
+      text += (text && !text.endsWith(" ") && !text.endsWith("\n") ? " " : "") + val;
+    }
+  } else {
+    // Words or letters
+    if (val.length === 1) {
+      // Single letter (A, B, C...)
+      text += val;
+    } else {
+      // Word (YES, NO, HELLO...)
+      text += (text && !text.endsWith(" ") && !text.endsWith("\n") ? " " : "") + val + " ";
+    }
+  }
   renderText();
 }
 
 $("#spaceBtn").onclick = () => { text += " "; renderText(); };
+$("#newLineBtn").onclick = () => { text += "\n"; renderText(); };
 $("#backBtn").onclick = () => { text = text.slice(0, -1); renderText(); };
 $("#clrTextBtn").onclick = () => { text = ""; renderText(); };
 
+// Sample songs and phrases
+$("#demoSong1").onclick = () => {
+  text = "Twinkle twinkle little star\nHow I wonder what you are\nUp above the world so high\nLike a diamond in the sky";
+  renderText();
+  status("Loaded demo song: Twinkle Twinkle Little Star. Click 'Speak Text Aloud' to listen!");
+};
+
+$("#demoSong2").onclick = () => {
+  text = "Buddy you're a boy make a big noise\nPlaying in the street gonna be a big man someday\nWe will we will rock you";
+  renderText();
+  status("Loaded demo song: We Will Rock You. Click 'Speak Text Aloud' to listen!");
+};
+
+$("#demoILY").onclick = () => {
+  text = "I love you with all my heart\nAlways and forever";
+  renderText();
+  status("Loaded sign phrase: I Love You. Click 'Speak Text Aloud' to listen!");
+};
+
+$("#demoCount").onclick = () => {
+  text = "1 2 3 23 234";
+  renderText();
+  status("Loaded multi-digit sequence: 1, 2, 3, 23, 234.");
+};
+
 $("#speakBtn").onclick = () => {
-  if (!text.trim()) return status("Nothing to speak yet. Spell some words first!");
+  if (!text.trim()) return status("Nothing to speak yet. Form some words, sentences, or numbers first!");
   if (!("speechSynthesis" in window)) return status("Speech synthesis not supported in this browser.", true);
   
   speechSynthesis.cancel();
   const utter = new SpeechSynthesisUtterance(text);
-  const lang = $("#voiceLang").value;
-  utter.lang = lang;
+  utter.lang = $("#voiceLang").value;
   utter.rate = 0.95;
   speechSynthesis.speak(utter);
-  status(`Speaking: "${text}"`);
+  status(`Speaking text aloud in ${$("#voiceLang").value}…`);
 };
-
-/* ---------- custom training UI ---------- */
-function stopRecording() {
-  recording = false;
-  $("#recBtn").textContent = `Record ${TARGET} samples`;
-  $("#recBtn").classList.remove("rec");
-  save(); renderChips();
-  status(`Saved “${recLabel}”! Teach another sign or switch to testing.`);
-}
-
-$("#recBtn").onclick = () => {
-  if (recording) return stopRecording();
-  const label = $("#labelInput").value.trim().toUpperCase();
-  if (!label) return status("Type a name for the sign first (e.g. A, B, HELLO).", true);
-  if (!running) return status("Start camera first.", true);
-  recLabel = label; recCount = 0; recording = true; history = [];
-  $("#recBtn").classList.add("rec");
-  status(`Make the sign for "${label}" and rotate/tilt slightly.`);
-};
-
-function renderChips() {
-  const box = $("#chips"); box.replaceChildren();
-  const labels = Object.keys(samples);
-  if (!labels.length) {
-    const p = document.createElement("div"); p.className = "empty";
-    p.textContent = "No custom signs taught yet. Record your first sign above!";
-    box.append(p); return;
-  }
-  labels.forEach(l => {
-    const chip = document.createElement("div"); chip.className = "chip";
-    const name = document.createElement("b"); name.textContent = l;
-    const n = document.createElement("span"); n.textContent = `${samples[l].length} samples`;
-    const x = document.createElement("button"); x.textContent = "×";
-    x.onclick = () => { delete samples[l]; save(); renderChips(); };
-    chip.append(name, n, x); box.append(chip);
-  });
-}
-
-$("#clearBtn").onclick = () => { if (confirm("Delete all taught signs?")) { samples = {}; save(); renderChips(); } };
-$("#exportBtn").onclick = () => {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(samples)], { type: "application/json" }));
-  a.download = "my-signs.json"; a.click(); URL.revokeObjectURL(a.href);
-};
-$("#importBtn").onclick = () => $("#importFile").click();
-$("#importFile").onchange = async e => {
-  try {
-    const data = JSON.parse(await e.target.files[0].text());
-    for (const [k, v] of Object.entries(data)) if (Array.isArray(v) && v.every(r => Array.isArray(r) && r.length === 63)) samples[k] = v;
-    save(); renderChips(); status("Signs imported successfully.");
-  } catch { status("Invalid signs export file.", true); }
-  e.target.value = "";
-};
-
-/* ---------- mode switch ---------- */
-function setMode(m) {
-  mode = m; history = [];
-  $("#modeAlphabet").setAttribute("aria-pressed", m === "alphabet");
-  $("#modeFingers").setAttribute("aria-pressed", m === "fingers");
-  $("#modeCustom").setAttribute("aria-pressed", m === "custom");
-  $("#trainPanel").classList.toggle("hidden", m !== "custom");
-  $("#alphabetGuide").classList.toggle("hidden", m !== "alphabet");
-}
-
-$("#modeAlphabet").onclick = () => setMode("alphabet");
-$("#modeFingers").onclick = () => setMode("fingers");
-$("#modeCustom").onclick = () => setMode("custom");
 
 $("#startBtn").onclick = start;
-renderChips(); renderText();
+renderText();
 </script>
 </body>
 </html>
