@@ -3,25 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sign Reader – All-in-One AI Sign Language &amp; Gesture Translator</title>
-<meta name="description" content="All-in-one AI hand translator: multi-digit numbers (Tens &amp; Ones positional counting up to 99), A-Z sign language alphabet, words, sentences, and songs with multi-lingual speech output and interactive visual sign charts.">
+<title>Sign Reader – All-in-One AI Sign Language Interpreter &amp; Symbol Chart</title>
+<meta name="description" content="Real-time AI sign language interpreter with live hand silhouette mask, blackboard readout, positional 2-digit &amp; 3-digit numbers (Tens &amp; Ones), A-Z alphabet, words, sentences, songs, and clear visual symbol charts.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#070E1A; --ink:#EAF2FA; --muted:#8498AE; --panel:#0F1A2A; --card-bg:#132238; --line:#1F3148;
-    --teal:#00F0D0; --teal-ink:#03151A; --saffron:#FBBF24; --purple:#A78BFA; --danger:#EF4444; --stage:#030810;
-    --hand-down:#1E2E46; --hand-palm:#16243A;
+    --bg:#060B14; --ink:#EAF2FA; --muted:#8CA0B5; --panel:#0C1524; --card-bg:#101C30; --line:#1E304A;
+    --teal:#00F0D0; --teal-ink:#03151A; --saffron:#FBBF24; --purple:#A78BFA; --danger:#EF4444; --stage:#000000;
     --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
     --body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
     --mono:"JetBrains Mono",monospace;
   }
   @media (prefers-color-scheme:light){
     :root{
-      --bg:#F3F6FA; --ink:#0F172A; --muted:#64748B; --panel:#FFFFFF; --card-bg:#F8FAFC; --line:#CBD5E1;
+      --bg:#F1F5F9; --ink:#0F172A; --muted:#475569; --panel:#FFFFFF; --card-bg:#F8FAFC; --line:#CBD5E1;
       --teal:#0D9488; --teal-ink:#FFFFFF; --stage:#020617;
-      --hand-down:#CBD5E1; --hand-palm:#E2E8F0;
     }
   }
   *{box-sizing:border-box}
@@ -30,146 +28,162 @@
   button,input,select{font:inherit;color:inherit}
   :focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
 
-  header{max-width:1240px;margin:0 auto;padding:22px 20px 10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
-  .title-group h1{font:800 clamp(26px,4vw,38px)/1.1 var(--display);margin:0 0 6px;letter-spacing:-.02em}
-  .title-group p{margin:0;max-width:75ch;color:var(--muted);font-size:14.5px}
+  header{max-width:1280px;margin:0 auto;padding:20px 20px 10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+  .title-group h1{font:800 clamp(25px,3.8vw,36px)/1.1 var(--display);margin:0 0 6px;letter-spacing:-.02em}
+  .title-group p{margin:0;max-width:74ch;color:var(--muted);font-size:14.5px}
   .header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .badge-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;background:rgba(0,240,208,0.12);border:1px solid rgba(0,240,208,0.3);border-radius:99px;color:var(--teal);font-size:13px;font-weight:700}
+  .badge-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;background:rgba(0,240,208,0.12);border:1px solid rgba(0,240,208,0.3);border-radius:99px;color:var(--teal);font-size:12.5px;font-weight:700}
 
-  .app{max-width:1240px;margin:0 auto;padding:16px 20px 32px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+  .app{max-width:1280px;margin:0 auto;padding:14px 20px 26px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
   @media (max-width:980px){.app{grid-template-columns:1fr}}
 
-  .stage{position:relative;background:var(--stage);border-radius:18px;overflow:hidden;aspect-ratio:4/3;box-shadow:0 14px 40px rgba(0,0,0,0.5);border:1px solid var(--line)}
+  /* ---------- Camera & Live Hand Mask Row ---------- */
+  .stage{position:relative;background:var(--stage);border-radius:16px;overflow:hidden;aspect-ratio:4/3;box-shadow:0 14px 36px rgba(0,0,0,0.45);border:1px solid var(--line)}
   .stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
   .stage .idle{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;color:#C7D3E0;background:radial-gradient(ellipse at center, #0F1A2A 0%, #030810 100%)}
-  .readout{position:absolute;left:0;right:0;bottom:0;padding:20px;background:linear-gradient(transparent,rgba(3,8,16,.96));display:flex;align-items:flex-end;gap:16px;color:#fff;pointer-events:none}
-  .big{font:800 clamp(44px,8vw,80px)/.85 var(--display);min-width:1.3ch;color:var(--teal);font-family:var(--mono)}
-  .meta{flex:1;padding-bottom:6px}
-  .meta small{display:block;opacity:.95;margin-bottom:6px;font-weight:600;font-size:14.5px;color:#EAF2FA}
-  .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden}
+  .stage-tag{position:absolute;top:12px;left:12px;z-index:2;background:rgba(0,0,0,0.72);color:#00F0D0;border:1px solid rgba(0,240,208,0.4);padding:4px 10px;border-radius:8px;font:700 11.5px/1 var(--mono);letter-spacing:.03em;pointer-events:none}
+
+  .vision-subgrid{display:grid;grid-template-columns:170px 1fr;gap:14px;margin-top:14px;align-items:stretch}
+  @media (max-width:560px){.vision-subgrid{grid-template-columns:1fr}}
+
+  .thresh-box{background:#000000;border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
+  .thresh-box canvas{width:100%;height:100%;display:block;transform:scaleX(-1)}
+  .thresh-label{position:absolute;top:6px;left:8px;font:700 10px/1 var(--mono);color:#94A3B8;background:rgba(15,23,42,0.85);padding:3px 6px;border-radius:5px;pointer-events:none}
+
+  .live-math-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+  .live-math-box h4{margin:0;font:700 12.5px/1.2 var(--mono);color:var(--teal);text-transform:uppercase;letter-spacing:.04em}
+  .live-math-box p{margin:0;font-size:13px;color:var(--muted);line-height:1.45}
+  .live-math-box strong{color:var(--ink)}
+  .live-math-box em{color:var(--saffron);font-style:normal;font-weight:700}
+
+  /* ---------- Blackboard Panel (Reference-inspired clear readout) ---------- */
+  .blackboard{background:#02060E;color:#EAF2FA;border:1px solid #1E304A;border-radius:16px;padding:20px;box-shadow:0 12px 32px rgba(0,0,0,0.4)}
+  .bb-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;border-bottom:1px solid #162235;padding-bottom:10px}
+  .bb-title{font:800 16px/1.2 var(--mono);color:#38BDF8;letter-spacing:.02em;text-transform:uppercase}
+
+  .bb-pred-row{display:flex;align-items:center;gap:16px;background:#070F1D;border:1px solid #192942;border-radius:12px;padding:12px 16px;margin-bottom:14px}
+  .bb-symbol{font:800 clamp(38px,6vw,64px)/1 var(--mono);color:var(--teal);min-width:1.4ch;text-align:center}
+  .bb-meta{flex:1;min-width:0}
+  .bb-meta-label{font:700 11.5px/1 var(--mono);color:#94A3B8;text-transform:uppercase;letter-spacing:.05em}
+  .bb-meta-sub{font:600 14.5px/1.35 var(--body);color:#F8FAFC;margin:4px 0 8px;word-break:break-word}
+  .bar{height:7px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
   .bar i{display:block;height:100%;width:0;background:var(--saffron);transition:width .08s linear}
   .bar.conf i{background:var(--teal)}
-  .bar+.bar{margin-top:8px}
+  .bar+.bar{margin-top:6px}
 
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 4px 16px rgba(0,0,0,0.15)}
-  .panel + .panel{margin-top:16px}
-  h2{font:700 18.5px/1.2 var(--display);margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
-  .hint{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.55}
+  #text{min-height:4.2em;font:700 22px/1.4 var(--display);border:1px dashed #293D5C;border-radius:12px;padding:14px 16px;margin-bottom:12px;word-break:break-word;background:#050B16;color:#FFFFFF;white-space:pre-wrap}
+  #text.placeholder{color:#64748B;font:400 15px/1.5 var(--body)}
 
-  .banner-guide{background:linear-gradient(135deg, rgba(0,240,208,0.1) 0%, rgba(167,139,250,0.1) 100%);border:1px solid rgba(0,240,208,0.25);border-radius:12px;padding:12px 14px;margin-bottom:14px}
-  .banner-guide h4{margin:0 0 4px;font-size:14px;font-weight:800;color:var(--teal)}
-  .banner-guide p{margin:0;font-size:13px;color:var(--ink);line-height:1.5}
-  .banner-guide em{color:var(--saffron);font-style:normal;font-weight:700}
+  .bb-controls-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  .num-mode-pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#94A3B8;cursor:pointer}
+  .num-mode-pill input{cursor:pointer}
 
-  .legend-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));gap:6px;margin-top:10px}
-  .legend-item{padding:6px 10px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid var(--line);font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;transition:all .15s}
-  .legend-item:hover{background:rgba(0,240,208,0.1);border-color:rgba(0,240,208,0.3)}
-  .legend-item strong{color:var(--teal);font-family:var(--mono)}
+  .quick-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .quick-chip{font-size:12px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,0.06);border:1px solid #243754;cursor:pointer;color:#CBD5E1;transition:all .15s}
+  .quick-chip:hover{background:rgba(0,240,208,0.14);color:var(--teal);border-color:rgba(0,240,208,0.4)}
 
-  .btn{border:1px solid var(--line);background:rgba(255,255,255,0.03);border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:600;transition:all .15s ease;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:inherit}
-  .btn:hover{background:rgba(255,255,255,0.08);transform:translateY(-1px)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:0 4px 16px rgba(0,0,0,0.12);margin-top:16px}
+  .panel h2{font:700 17.5px/1.2 var(--display);margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+  .btn{border:1px solid var(--line);background:rgba(255,255,255,0.05);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;transition:all .15s ease;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:inherit}
+  .blackboard .btn{border-color:#263A59;color:#E2E8F0;background:rgba(255,255,255,0.05)}
+  .blackboard .btn:hover{background:rgba(255,255,255,0.11)}
+  .btn:hover{background:rgba(255,255,255,0.1);transform:translateY(-1px)}
   .btn.primary{background:var(--teal);color:var(--teal-ink);border-color:var(--teal);font-weight:800}
-  .btn.primary:hover{filter:brightness(1.1);box-shadow:0 0 18px rgba(0,240,208,0.45)}
+  .blackboard .btn.primary{background:var(--teal);color:#03151A;border-color:var(--teal)}
+  .btn.primary:hover{filter:brightness(1.08);box-shadow:0 0 18px rgba(0,240,208,0.4)}
   .btn.outline-teal{border-color:var(--teal);color:var(--teal)}
   .btn.outline-teal:hover{background:rgba(0,240,208,0.12)}
   .btn.sm{padding:5px 10px;font-size:12px;border-radius:8px}
   .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
   .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 
-  input[type=text], select{border:1px solid var(--line);background:rgba(0,0,0,0.25);border-radius:10px;padding:9px 12px;color:var(--ink)}
+  input[type=text], select{border:1px solid var(--line);background:rgba(0,0,0,0.28);border-radius:10px;padding:8px 12px;color:var(--ink)}
+  .blackboard select{background:#091221;border-color:#263A59;color:#F1F5F9}
   @media (prefers-color-scheme:light){
-    input[type=text], select{background:#fff}
+    input[type=text], select{background:#FFFFFF}
   }
   input[type=text]:focus, select:focus{outline:none;border-color:var(--teal)}
 
-  #text{min-height:5em;font:600 22px/1.4 var(--display);border:1px dashed var(--line);border-radius:12px;padding:16px;margin-bottom:12px;word-break:break-word;background:rgba(0,0,0,0.25);white-space:pre-wrap;position:relative}
-  @media (prefers-color-scheme:light){
-    #text{background:#F8FAFC}
-  }
-  #text.placeholder{color:var(--muted);font:400 15px/1.5 var(--body)}
-  .status{margin:12px 0 0;font-size:14px;color:var(--muted);min-height:1.4em;display:flex;align-items:center;gap:6px}
+  .status{margin:10px 0 0;font-size:13.5px;color:var(--muted);min-height:1.4em;display:flex;align-items:center;gap:6px}
   .status.err{color:var(--danger)}
 
-  .num-mode-pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);cursor:pointer}
-  .num-mode-pill input{cursor:pointer}
+  /* ---------- Quick Reference Matrix (Inside Right Panel) ---------- */
+  .mini-legend{display:grid;grid-template-columns:repeat(auto-fit, minmax(125px, 1fr));gap:6px}
+  .mini-chip{padding:6px 9px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid var(--line);font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;transition:all .15s}
+  .mini-chip:hover{background:rgba(0,240,208,0.1);border-color:rgba(0,240,208,0.35)}
+  .mini-chip strong{color:var(--teal);font-family:var(--mono)}
 
-  .quick-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-  .quick-chip{font-size:12px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,0.04);border:1px solid var(--line);cursor:pointer;color:var(--muted);transition:all .15s}
-  .quick-chip:hover{background:rgba(0,240,208,0.12);color:var(--teal);border-color:rgba(0,240,208,0.3)}
+  /* ---------- Reference-Style Symbol Dictionary Section ---------- */
+  .chart-section{max-width:1280px;margin:8px auto 52px;padding:0 20px}
+  .chart-header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;margin-bottom:16px;border-top:1px solid var(--line);padding-top:26px}
+  .chart-header h2{font:800 clamp(22px,3vw,29px)/1.2 var(--display);margin:0}
+  .chart-header p{color:var(--muted);margin:4px 0 0;font-size:14.5px;max-width:78ch}
 
-  /* ---------- Beginner Message-to-Sign Translator ---------- */
-  .convey-box{background:linear-gradient(135deg, rgba(0,240,208,0.07) 0%, rgba(251,191,36,0.07) 100%);border:1px solid rgba(0,240,208,0.28);border-radius:16px;padding:20px;margin-bottom:24px}
-  .convey-box h3{margin:0 0 6px;font:800 19px/1.2 var(--display);color:var(--teal)}
-  .convey-box p{margin:0 0 14px;font-size:13.8px;color:var(--muted)}
+  /* Beginner Message-to-Sign Translator */
+  .convey-box{background:linear-gradient(135deg, rgba(0,240,208,0.08) 0%, rgba(251,191,36,0.07) 100%);border:1px solid rgba(0,240,208,0.28);border-radius:16px;padding:18px 20px;margin-bottom:22px}
+  .convey-box h3{margin:0 0 4px;font:800 18px/1.2 var(--display);color:var(--teal)}
+  .convey-box p{margin:0 0 12px;font-size:13.5px;color:var(--muted)}
   .convey-input-row{display:flex;gap:10px;flex-wrap:wrap}
   .convey-input-row input{flex:1;min-width:240px}
-  .convey-strip{display:flex;gap:12px;overflow-x:auto;padding:14px 2px 6px;margin-top:10px}
-  .convey-step{min-width:136px;max-width:152px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;cursor:pointer;transition:transform .15s,border-color .15s;flex-shrink:0}
+  .convey-strip{display:flex;gap:10px;overflow-x:auto;padding:12px 2px 6px;margin-top:8px}
+  .convey-step{min-width:132px;max-width:150px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;cursor:pointer;transition:transform .15s,border-color .15s;flex-shrink:0}
   .convey-step:hover{transform:translateY(-2px);border-color:var(--teal)}
-  .convey-step-num{font:700 10.5px/1 var(--mono);color:var(--muted);text-transform:uppercase}
-  .convey-step-tok{font:800 18px/1.1 var(--mono);color:var(--teal)}
-  .convey-step-tip{font-size:11.5px;color:var(--muted);line-height:1.35}
-  .convey-space{min-width:56px;display:flex;align-items:center;justify-content:center;color:var(--muted);font:700 12px var(--mono);border:1px dashed var(--line);border-radius:10px;flex-shrink:0}
+  .convey-step-num{font:700 10px/1 var(--mono);color:var(--muted);text-transform:uppercase}
+  .convey-step-tok{font:800 17px/1.1 var(--mono);color:var(--teal)}
+  .convey-step-tip{font-size:11px;color:var(--muted);line-height:1.35}
+  .convey-space{min-width:52px;display:flex;align-items:center;justify-content:center;color:var(--muted);font:700 11px var(--mono);border:1px dashed var(--line);border-radius:10px;flex-shrink:0}
 
-  /* ---------- Visual Chart & Guide Section ---------- */
-  .chart-section{max-width:1240px;margin:0 auto 48px;padding:0 20px}
-  .chart-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:20px}
-  .chart-header h2{font:800 clamp(22px,3.2vw,30px)/1.2 var(--display);margin:0}
-  .chart-header p{color:var(--muted);margin:4px 0 0;font-size:14.5px}
-
-  .chart-controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:20px}
-  .chart-search-wrap{flex:1;min-width:280px}
+  .chart-controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+  .chart-search-wrap{flex:1;min-width:260px}
   .chart-search{width:100%;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:14px}
-  .chart-search:focus{outline:none;border-color:var(--teal)}
 
   .filter-pills{display:flex;gap:6px;flex-wrap:wrap}
   .filter-pill{padding:6px 14px;border-radius:99px;font-size:13px;font-weight:600;background:rgba(255,255,255,0.04);border:1px solid var(--line);cursor:pointer;color:var(--muted);transition:all .15s}
   .filter-pill:hover{background:rgba(255,255,255,0.09);color:var(--ink)}
   .filter-pill.active{background:var(--teal);color:var(--teal-ink);border-color:var(--teal)}
 
-  .cards-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(265px, 1fr));gap:16px}
-  .sign-card{background:var(--card-bg);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;transition:all .2s ease;position:relative;overflow:hidden}
-  .sign-card:hover{transform:translateY(-3px);border-color:rgba(0,240,208,0.4);box-shadow:0 10px 24px rgba(0,0,0,0.3)}
-  .sign-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .sign-badge{font:800 28px/1 var(--mono);color:var(--teal);background:rgba(0,240,208,0.08);border:1px solid rgba(0,240,208,0.2);border-radius:10px;padding:8px 12px;min-width:54px;text-align:center}
-  .sign-badge.word{font-size:22px;letter-spacing:-.02em}
-  .sign-badge.tens{color:var(--saffron);background:rgba(251,191,36,0.08);border-color:rgba(251,191,36,0.25)}
-  .sign-hand-viz{display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.2);border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-height:84px}
+  /* Reference-Style High-Contrast Silhouette Tiles + Clear Meaning */
+  .cards-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(225px, 1fr));gap:14px}
+  .sign-card{background:var(--card-bg);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:9px;transition:all .18s ease}
+  .sign-card:hover{transform:translateY(-3px);border-color:var(--teal);box-shadow:0 10px 24px rgba(0,0,0,0.3)}
+
+  .silhouette-stage{background:#000000;border:1px solid #24354F;border-radius:11px;padding:8px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;min-height:118px}
+  .sil-top-badge{position:absolute;top:7px;left:8px;font:800 15px/1 var(--mono);color:#00F0D0;background:rgba(0,240,208,0.14);border:1px solid rgba(0,240,208,0.35);padding:3px 7px;border-radius:6px}
+  .sil-top-badge.tens{color:#FBBF24;background:rgba(251,191,36,0.14);border-color:rgba(251,191,36,0.4)}
+  .sil-live-dot{position:absolute;top:8px;right:8px;font:700 10px/1 var(--mono);padding:3px 6px;border-radius:5px;background:rgba(0,240,208,0.14);color:#00F0D0}
+  .sil-live-dot.ref{background:rgba(167,139,250,0.18);color:#C4B5FD}
+  .sil-meaning-bar{margin-top:4px;font:700 12.5px/1.2 var(--mono);color:#FFFFFF;letter-spacing:.02em;text-align:center}
+
+  .sign-card h3{margin:0;font:700 15.5px/1.25 var(--display);display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .sign-cat{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border-radius:5px;background:rgba(255,255,255,0.06);color:var(--muted)}
+  .sign-desc{margin:0;font-size:12.5px;color:var(--muted);line-height:1.45;flex:1}
+  .sign-anatomy{background:rgba(0,0,0,0.22);border-radius:8px;padding:7px 9px;font-size:11.5px;color:var(--ink);border-left:3px solid var(--teal)}
   @media (prefers-color-scheme:light){
-    .sign-hand-viz{background:#FFFFFF}
-  }
-  .sign-meta-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
-  .sign-cat{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:3px 8px;border-radius:6px;background:rgba(255,255,255,0.05);color:var(--muted)}
-  .sign-live-tag{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:rgba(0,240,208,0.12);color:var(--teal)}
-  .sign-live-tag.ref{background:rgba(167,139,250,0.14);color:var(--purple)}
-  .sign-card h3{margin:0;font:700 17px/1.2 var(--display)}
-  .sign-desc{margin:0;font-size:13px;color:var(--muted);line-height:1.5;flex:1}
-  .sign-anatomy{background:rgba(0,0,0,0.2);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--ink);border-left:3px solid var(--teal)}
-  @media (prefers-color-scheme:light){
-    .sign-anatomy{background:#F1F5F9}
+    .sign-anatomy{background:#E2E8F0}
   }
   .sign-anatomy strong{color:var(--teal)}
   .sign-card-actions{display:flex;gap:6px;margin-top:auto}
-  .sign-card-actions button{flex:1;font-size:12px;padding:6px 10px}
+  .sign-card-actions button{flex:1;font-size:12px;padding:6px 8px}
 
   /* Modal Details */
-  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:999;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s ease}
+  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.82);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:999;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s ease}
   .modal-backdrop.open{opacity:1;pointer-events:auto}
-  .modal-box{background:var(--panel);border:1px solid var(--line);border-radius:18px;max-width:560px;width:100%;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,0.6);position:relative;display:flex;flex-direction:column;gap:16px;max-height:90vh;overflow-y:auto}
-  .modal-close{position:absolute;top:16px;right:16px;background:transparent;border:none;color:var(--muted);font-size:24px;cursor:pointer;padding:4px 8px;border-radius:6px}
+  .modal-box{background:var(--panel);border:1px solid var(--line);border-radius:18px;max-width:560px;width:100%;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,0.65);position:relative;display:flex;flex-direction:column;gap:16px;max-height:90vh;overflow-y:auto}
+  .modal-close{position:absolute;top:14px;right:14px;background:transparent;border:none;color:var(--muted);font-size:24px;cursor:pointer;padding:4px 8px;border-radius:6px}
   .modal-close:hover{color:var(--ink);background:rgba(255,255,255,0.1)}
   .modal-hero{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-  .modal-big-symbol{font:800 54px/1 var(--mono);color:var(--teal);background:rgba(0,240,208,0.1);border:1px solid rgba(0,240,208,0.3);border-radius:14px;padding:14px 20px;min-width:96px;text-align:center}
-  .modal-hand-stage{display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.25);border:1px solid var(--line);border-radius:12px;padding:12px}
-  .modal-title{flex:1;min-width:200px}
-  .modal-title h2{margin:6px 0 4px;font:800 24px/1.2 var(--display)}
+  .modal-hand-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000000;border:1px solid #24354F;border-radius:14px;padding:12px 16px;min-width:130px}
+  .modal-big-symbol{font:800 40px/1 var(--mono);color:var(--teal);margin-bottom:4px}
+  .modal-title{flex:1;min-width:210px}
+  .modal-title h2{margin:6px 0 4px;font:800 23px/1.2 var(--display)}
   .modal-title p{margin:0;font-size:13.5px;color:var(--muted)}
   .modal-steps{background:rgba(0,0,0,0.22);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
-  .modal-steps h4{margin:0;font-size:12.5px;color:var(--saffron);text-transform:uppercase;letter-spacing:.05em}
+  .modal-steps h4{margin:0;font-size:12px;color:var(--saffron);text-transform:uppercase;letter-spacing:.05em}
   .modal-step-item{display:flex;align-items:flex-start;gap:10px;font-size:13.5px;line-height:1.45}
   .modal-step-bullet{color:var(--teal);font-weight:800}
 
-  footer{max-width:1240px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+  footer{max-width:1280px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
   .hidden{display:none!important}
 </style>
 </head>
@@ -177,95 +191,83 @@
 
 <header>
   <div class="title-group">
-    <h1>🤟 Sign Reader – All-in-One AI Translator</h1>
-    <p>Everything in <strong>one unified engine</strong>: 2-digit &amp; 3-digit positional numbers (Tens &amp; Ones), A–Z sign alphabet, words, sentences, and song lyrics with multi-lingual speech output &amp; beginner visual charts.</p>
+    <h1>🤟 Sign Reader – All-in-One AI Sign Language Interpreter</h1>
+    <p>Live webcam + real-time white hand silhouette view + blackboard readout. Unified AI for <strong>2-digit &amp; 3-digit positional numbers (Tens &amp; Ones)</strong>, <strong>A–Z alphabet</strong>, <strong>words</strong>, <strong>sentences</strong>, and <strong>songs</strong>.</p>
   </div>
   <div class="header-actions">
     <div class="badge-pill">
-      <span>✨ Unified AI Engine</span>
+      <span>✨ Zero Mode Segregation</span>
     </div>
-    <a href="#chartSection" class="btn outline-teal" id="jumpToChartBtn">📖 Visual Sign Chart &amp; Beginner Translator</a>
+    <a href="#chartSection" class="btn outline-teal">📖 Clear Symbol Chart &amp; Guide ↓</a>
   </div>
 </header>
 
 <main class="app">
-  <section aria-label="Camera Stage">
+  <!-- LEFT COLUMN: Live Camera + Live Black & White Hand Silhouette Mask -->
+  <section aria-label="Camera Stage &amp; Live Hand Silhouette">
     <div class="stage">
+      <div class="stage-tag">WEBCAM • DUAL-HAND AI TRACKER</div>
       <video id="video" playsinline muted></video>
       <canvas id="overlay"></canvas>
       <div class="idle" id="idle">
         <div style="font-size:18px;font-weight:700;color:#fff">Dual-Hand AI Vision Ready</div>
-        <div style="max-width:380px">Allow camera access to begin. Bring <strong>one or both hands</strong> into view.</div>
+        <div style="max-width:380px">Click <strong>Start camera</strong> and show one or both hands. Compare your live hand silhouette below against the symbol chart!</div>
         <button class="btn primary" id="startBtn">Start camera</button>
       </div>
-      <div class="readout hidden" id="readout">
-        <div class="big" id="big">–</div>
-        <div class="meta">
-          <small id="sub">Show your hand(s)</small>
-          <div class="bar conf" title="Confidence"><i id="confBar"></i></div>
-          <div class="bar" title="Hold steady to add to text"><i id="holdBar"></i></div>
-        </div>
+    </div>
+
+    <div class="vision-subgrid">
+      <div class="thresh-box" title="Live white-on-black silhouette of your detected hand(s)">
+        <span class="thresh-label">HAND SILHOUETTE MASK</span>
+        <canvas id="threshCanvas" width="240" height="180"></canvas>
+      </div>
+      <div class="live-math-box">
+        <h4>🔢 Positional 2 &amp; 3-Digit Logic</h4>
+        <p>Show 2 hands together: <strong>Screen Left = TENS</strong>, <strong>Screen Right = ONES</strong> (e.g. <em>2 on Left + 3 on Right = 23</em>). Hold ~1s to type, then raise another digit (e.g. <em>4</em>) to build <strong>234</strong>!</p>
       </div>
     </div>
     <p class="status" id="status" role="status"></p>
   </section>
 
-  <section aria-label="Controls &amp; Sentence Builder">
-    <!-- Quick Guide Banner -->
-    <div class="panel">
-      <h2>
-        <span>All-in-One Recognition Guide</span>
-        <a href="#chartSection" class="btn sm outline-teal">Browse Visual Charts ↓</a>
-      </h2>
-
-      <div class="banner-guide">
-        <h4>🔢 Positional 2-Digit &amp; Multi-Digit Numbers:</h4>
-        <p>Show 2 hands: <em>Screen Left = TENS</em>, <em>Screen Right = ONES</em>. (e.g. 2 on left &amp; 3 on right = <strong>23</strong>!). Hold ~1s to append. Then show another hand (e.g. 4 fingers spread) to build <strong>3-digit numbers</strong> (23 + 4 = <strong>234</strong>)!</p>
-      </div>
-
-      <div class="legend-grid" id="quickLegendGrid">
-        <div class="legend-item" data-filter="alpha"><strong>A–Z</strong> Alphabet</div>
-        <div class="legend-item" data-filter="numbers"><strong>0–99</strong> Dual Hands</div>
-        <div class="legend-item" data-filter="words"><strong>👍 YES</strong> Thumbs Up</div>
-        <div class="legend-item" data-filter="words"><strong>👎 NO</strong> Thumbs Down</div>
-        <div class="legend-item" data-filter="words"><strong>🤟 ILY</strong> I Love You</div>
-        <div class="legend-item" data-filter="words"><strong>✌️ PEACE</strong> Peace / V</div>
-        <div class="legend-item" data-filter="words"><strong>✋ HELLO</strong> Open Palm</div>
-        <div class="legend-item" data-filter="words"><strong>🤘 ROCK</strong> Horns</div>
-        <div class="legend-item" data-filter="words"><strong>👌 OK / F</strong> Circle &amp; 3 Up</div>
-        <div class="legend-item" data-filter="words"><strong>❤️ LOVE</strong> Both Hands ILY</div>
-      </div>
-    </div>
-
-    <!-- Sentence, Lyrics & Speech Panel -->
-    <div class="panel">
-      <h2>
-        <span>Spelled Text, Sentences &amp; Songs</span>
+  <!-- RIGHT COLUMN: Blackboard Prediction + Sentence/Song Builder + Quick Chart Index -->
+  <section aria-label="Blackboard &amp; Controls">
+    <div class="blackboard">
+      <div class="bb-header">
+        <span class="bb-title">Blackboard • Live Interpreter</span>
         <label class="num-mode-pill" title="When checked, consecutive numbers join together (e.g. 23 + 4 = 234)">
-          <input type="checkbox" id="numJoinCheck" checked> Join multi-digit numbers
+          <input type="checkbox" id="numJoinCheck" checked> Join digits (23+4→234)
         </label>
-      </h2>
-      <p class="hint">Hold any sign steady for ~1 second to append it. Lower hands between signs. Use verses for song lyrics!</p>
+      </div>
+
+      <div class="bb-pred-row">
+        <div class="bb-symbol" id="big">–</div>
+        <div class="bb-meta">
+          <div class="bb-meta-label">Predicted Symbol / Meaning</div>
+          <div class="bb-meta-sub" id="sub">Show your hand(s) to camera</div>
+          <div class="bar conf" title="Prediction confidence"><i id="confBar"></i></div>
+          <div class="bar" title="Hold steady ~1s to add to text"><i id="holdBar"></i></div>
+        </div>
+      </div>
 
       <div class="quick-chips">
-        <span style="font-size:11.5px;color:var(--muted);align-self:center">Sample Songs &amp; Phrases:</span>
+        <span style="font-size:11.5px;color:#94A3B8;align-self:center">Quick Demos:</span>
         <button class="quick-chip" id="demoSong1">🎵 Twinkle Twinkle</button>
         <button class="quick-chip" id="demoSong2">🎸 We Will Rock You</button>
-        <button class="quick-chip" id="demoILY">🤟 I Love You Song</button>
+        <button class="quick-chip" id="demoILY">🤟 I Love You</button>
         <button class="quick-chip" id="demoCount">🔢 1 2 3 23 234</button>
       </div>
 
-      <div id="text" class="placeholder" aria-live="polite">Your text, numbers, words, or song lyrics appear here...</div>
+      <div id="text" class="placeholder" aria-live="polite">Predicted words, numbers, sentences &amp; song lyrics appear here...</div>
 
-      <div class="row" style="margin-bottom:12px">
+      <div class="row" style="margin-bottom:10px">
         <select id="voiceLang" aria-label="Spoken Language">
-          <option value="en-US">🗣️ Speak in English (US)</option>
-          <option value="en-GB">🗣️ Speak in English (UK)</option>
-          <option value="hi-IN">🗣️ Speak in Hindi (भारत)</option>
-          <option value="es-ES">🗣️ Speak in Spanish (Español)</option>
-          <option value="fr-FR">🗣️ Speak in French (Français)</option>
-          <option value="de-DE">🗣️ Speak in German (Deutsch)</option>
-          <option value="ja-JP">🗣️ Speak in Japanese (日本語)</option>
+          <option value="en-US">🗣️ English (US)</option>
+          <option value="en-GB">🗣️ English (UK)</option>
+          <option value="hi-IN">🗣️ Hindi (भारत)</option>
+          <option value="es-ES">🗣️ Spanish (Español)</option>
+          <option value="fr-FR">🗣️ French (Français)</option>
+          <option value="de-DE">🗣️ German (Deutsch)</option>
+          <option value="ja-JP">🗣️ Japanese (日本語)</option>
         </select>
         <button class="btn primary" id="speakBtn">🔊 Speak Text Aloud</button>
       </div>
@@ -277,75 +279,94 @@
         <button class="btn" id="clrTextBtn">🗑️ Clear</button>
       </div>
     </div>
+
+    <div class="panel">
+      <h2>
+        <span>What Symbol Says What (Quick Jump)</span>
+        <a href="#chartSection" class="btn sm outline-teal">View All 40+ Silhouettes ↓</a>
+      </h2>
+      <div class="mini-legend" id="quickLegendGrid">
+        <div class="mini-chip" data-filter="numbers"><strong>23 / 234</strong> Tens &amp; Ones</div>
+        <div class="mini-chip" data-filter="numbers"><strong>0–9</strong> Single Digits</div>
+        <div class="mini-chip" data-filter="alpha"><strong>A–Z</strong> Full Alphabet</div>
+        <div class="mini-chip" data-filter="words"><strong>👍 YES</strong> Thumbs Up</div>
+        <div class="mini-chip" data-filter="words"><strong>👎 NO</strong> Thumbs Down</div>
+        <div class="mini-chip" data-filter="words"><strong>🤟 ILY</strong> I Love You</div>
+        <div class="mini-chip" data-filter="words"><strong>❤️ LOVE</strong> Both Hands ILY</div>
+        <div class="mini-chip" data-filter="words"><strong>✋ HELLO</strong> Open Palm</div>
+        <div class="mini-chip" data-filter="words"><strong>✌️ PEACE</strong> Peace / V</div>
+        <div class="mini-chip" data-filter="words"><strong>👌 OK / F</strong> Ring + 3 Up</div>
+      </div>
+    </div>
   </section>
 </main>
 
-<!-- Visual Sign Language & Gesture Chart Section -->
+<!-- CLEAR VISUAL GESTURE SILHOUETTE CHART ("WHAT SAYS WHAT") -->
 <section class="chart-section" id="chartSection">
   <div class="chart-header">
     <div>
-      <h2>📖 Visual Sign Language &amp; Gesture Reference Chart</h2>
-      <p>New to sign language? Type what you want to say below to get a step-by-step hand pose sequence, or browse every number, letter (A–Z), and word chart with visual hand diagrams.</p>
+      <h2>📖 Gesture &amp; Sign Language Chart — Every Symbol &amp; What It Means</h2>
+      <p>Every symbol is shown as a crisp <strong>white-on-black hand silhouette</strong> (matching the live hand mask above) with its exact meaning and finger pose, so even someone who does not know sign language can understand or convey any message immediately.</p>
     </div>
   </div>
 
-  <!-- Beginner Convey-A-Message Visual Sign Sequencer -->
+  <!-- Beginner Message-to-Sign Sequence Builder -->
   <div class="convey-box">
-    <h3>💬 How Do I Sign This? (Beginner Message-to-Sign Translator)</h3>
-    <p>Type any word, sentence, or 2–3 digit number you want to convey (e.g. <strong>HELLO 23</strong>, <strong>I LOVE YOU</strong>, <strong>YES 234</strong>, or your name) to see the exact hand poses step by step:</p>
+    <h3>💬 Beginner Translator: Type What You Want to Say ➔ See Exact Hand Symbols</h3>
+    <p>Don't know sign language? Type any word, name, or 2–3 digit number (e.g. <strong>HELLO 23</strong>, <strong>I LOVE YOU</strong>, <strong>234</strong>, <strong>YES</strong>) and see each hand silhouette step-by-step:</p>
     <div class="convey-input-row">
-      <input type="text" id="conveyInput" value="HELLO 23" placeholder="Type a message, name, or number (e.g. HELLO 23, YES, LOVE, 234)..." aria-label="Message to convert to sign chart sequence">
+      <input type="text" id="conveyInput" value="HELLO 23" placeholder="Type a message, name, or number (e.g. HELLO 23, LOVE, 234)..." aria-label="Message to convert to sign symbols">
       <button class="btn primary" id="conveySpeakBtn">🔊 Speak Message</button>
-      <button class="btn" id="conveyCopyToBoardBtn">⬆️ Load into Board</button>
+      <button class="btn" id="conveyCopyToBoardBtn">⬆️ Load into Blackboard</button>
     </div>
     <div class="convey-strip" id="conveyStrip" aria-live="polite"></div>
   </div>
 
   <div class="chart-controls">
     <div class="chart-search-wrap">
-      <input type="text" class="chart-search" id="chartSearch" placeholder="🔍 Search any sign, letter A–Z, number, or word (e.g. 23, A, Love, Peace, 9)...">
+      <input type="text" class="chart-search" id="chartSearch" placeholder="🔍 Search any symbol, letter A–Z, number 0–99, or word (e.g. 23, Love, F, 9, Hello)...">
     </div>
     <div class="filter-pills" id="filterPills">
-      <button class="filter-pill active" data-cat="all">🌟 All Signs</button>
-      <button class="filter-pill" data-cat="numbers">🔢 Numbers (0–99 &amp; Tens/Ones)</button>
-      <button class="filter-pill" data-cat="alpha">🔤 Full Alphabet (A–Z)</button>
-      <button class="filter-pill" data-cat="words">💬 Words &amp; Gestures</button>
-      <button class="filter-pill" data-cat="songs">🎶 Songs &amp; Lyrics Guide</button>
+      <button class="filter-pill active" data-cat="all">🌟 All Symbols</button>
+      <button class="filter-pill" data-cat="numbers">🔢 Numbers (0–99 &amp; 3-Digit)</button>
+      <button class="filter-pill" data-cat="alpha">🔤 Alphabet (A–Z)</button>
+      <button class="filter-pill" data-cat="words">💬 Words &amp; Phrases</button>
+      <button class="filter-pill" data-cat="songs">🎶 Songs &amp; Verses</button>
     </div>
   </div>
 
-  <div class="cards-grid" id="chartGrid">
-    <!-- Generated dynamically via JavaScript -->
-  </div>
+  <div class="cards-grid" id="chartGrid"></div>
 </section>
 
-<!-- Detailed Sign Inspection Modal -->
+<!-- Detailed Symbol Inspection Modal -->
 <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-box">
     <button class="modal-close" id="modalCloseBtn" aria-label="Close modal">✕</button>
     <div class="modal-hero">
-      <div class="modal-big-symbol" id="modalSymbol">–</div>
-      <div class="modal-hand-stage" id="modalHandViz"></div>
+      <div class="modal-hand-stage">
+        <div class="modal-big-symbol" id="modalSymbol">–</div>
+        <div id="modalHandViz"></div>
+      </div>
       <div class="modal-title">
         <span class="sign-cat" id="modalCategory">Alphabet</span>
         <h2 id="modalTitle">Letter A</h2>
-        <p id="modalSub">ASL Standard Gesture</p>
+        <p id="modalSub">Exact hand symbol and meaning</p>
       </div>
     </div>
     <div class="modal-steps">
-      <h4>🖐️ Exact Finger Anatomy &amp; Step-by-Step Pose:</h4>
+      <h4>🖐️ Exact Hand Shape &amp; Step-by-Step Pose:</h4>
       <div id="modalInstructions"></div>
     </div>
     <div class="row" style="margin-top:4px">
-      <button class="btn primary" id="modalInsertBtn">➕ Insert into Spelled Text</button>
-      <button class="btn" id="modalSpeakBtn">🔊 Listen to Pronunciation</button>
+      <button class="btn primary" id="modalInsertBtn">➕ Insert into Blackboard</button>
+      <button class="btn" id="modalSpeakBtn">🔊 Speak Pronunciation</button>
     </div>
   </div>
 </div>
 
 <footer>
-  <span>Built with MediaPipe Tasks Vision. 100% on-device AI &amp; private.</span>
-  <span>Bhagyashree Ghosh • Sign Reader All-in-One Engine</span>
+  <span>Built with MediaPipe Tasks Vision • 100% on-device AI &amp; private.</span>
+  <span>Bhagyashree Ghosh • Sign Reader All-in-One Interpreter</span>
 </footer>
 
 <script type="module">
@@ -359,13 +380,13 @@ const WINDOW = 7;
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 const video = $("#video"), canvas = $("#overlay"), ctx = canvas.getContext("2d");
+const threshCanvas = $("#threshCanvas"), tctx = threshCanvas.getContext("2d");
 let landmarker, running = false, lastTime = -1;
 
 function esc(str) {
   return String(str).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 }
 
-/* ---------- status ---------- */
 function status(msg, err = false) { const s = $("#status"); s.textContent = msg; s.classList.toggle("err", err); }
 
 /* ---------- camera + model (Dual-Hand Detection: numHands: 2) ---------- */
@@ -397,8 +418,7 @@ async function start() {
     canvas.width = video.videoWidth; canvas.height = video.videoHeight;
 
     $("#idle").classList.add("hidden");
-    $("#readout").classList.remove("hidden");
-    status("Ready! Show one or both hands (Left=Tens, Right=Ones, A-Z signs, or words).");
+    status("Ready! Show one or both hands (Left=Tens, Right=Ones, A-Z, or everyday words).");
     running = true; loop();
   } catch (e) {
     console.error(e);
@@ -418,10 +438,16 @@ function loop() {
   requestAnimationFrame(loop);
 }
 
-/* ---------- multi-hand drawing with glowing labels ---------- */
+/* ---------- draw live webcam landmarks + live B&W hand silhouette mask ---------- */
 function drawAllHands(landmarksList, visualHands) {
   const w = canvas.width, h = canvas.height;
   ctx.clearRect(0, 0, w, h);
+
+  // Clear live black-and-white silhouette mask canvas
+  const tw = threshCanvas.width, th = threshCanvas.height;
+  tctx.fillStyle = "#000000";
+  tctx.fillRect(0, 0, tw, th);
+
   if (!landmarksList || !landmarksList.length) return;
 
   visualHands.forEach(vh => {
@@ -429,26 +455,69 @@ function drawAllHands(landmarksList, visualHands) {
     const isTens = vh.role === "TENS";
     const col = isTens ? "rgba(0, 240, 208, 0.95)" : "rgba(251, 191, 36, 0.95)";
 
-    ctx.lineWidth = 3.5; ctx.strokeStyle = col;
+    // Bounding box around hand on main stage
+    let minX = 1, minY = 1, maxX = 0, maxY = 0;
+    for (const p of lm) {
+      if (p.x < minX) minX = p.x;
+      if (p.y < minY) minY = p.y;
+      if (p.x > maxX) maxX = p.x;
+      if (p.y > maxY) maxY = p.y;
+    }
+    const pad = 0.04;
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = col;
+    ctx.strokeRect((minX - pad) * w, (minY - pad) * h, (maxX - minX + pad * 2) * w, (maxY - minY + pad * 2) * h);
+
+    // Hand skeleton on webcam stage
+    ctx.lineWidth = 3;
     for (const c of HandLandmarker.HAND_CONNECTIONS) {
       ctx.beginPath();
       ctx.moveTo(lm[c.start].x * w, lm[c.start].y * h);
       ctx.lineTo(lm[c.end].x * w, lm[c.end].y * h);
       ctx.stroke();
     }
-
     ctx.fillStyle = isTens ? "#FFFFFF" : "#A78BFA";
-    for (const p of lm) { ctx.beginPath(); ctx.arc(p.x * w, p.y * h, 4, 0, 6.283); ctx.fill(); }
+    for (const p of lm) { ctx.beginPath(); ctx.arc(p.x * w, p.y * h, 3.8, 0, 6.283); ctx.fill(); }
 
     if (vh.label) {
-      const wx = lm[0].x * w, wy = Math.max(25, lm[0].y * h - 15);
+      const wx = lm[0].x * w, wy = Math.max(24, (minY - pad) * h - 8);
       ctx.save();
       ctx.font = "bold 13px 'JetBrains Mono', monospace";
-      ctx.fillStyle = isTens ? "rgba(0, 240, 208, 0.95)" : "rgba(251, 191, 36, 0.95)";
-      ctx.shadowColor = "rgba(0,0,0,0.85)";
+      ctx.fillStyle = col;
+      ctx.shadowColor = "rgba(0,0,0,0.9)";
       ctx.shadowBlur = 6;
-      ctx.fillText(vh.label, wx - 34, wy);
+      ctx.fillText(vh.label, wx - 30, wy);
       ctx.restore();
+    }
+
+    // Draw pure white silhouette on black threshCanvas (just like reference thresh window)
+    const scale = Math.max(8, d2(lm[0], lm[9]) * tw * 0.28);
+    tctx.fillStyle = "#FFFFFF";
+    tctx.strokeStyle = "#FFFFFF";
+    tctx.lineCap = "round";
+    tctx.lineJoin = "round";
+
+    // Filled palm polygon
+    tctx.beginPath();
+    [0, 1, 2, 5, 9, 13, 17].forEach((idx, i) => {
+      const px = lm[idx].x * tw, py = lm[idx].y * th;
+      if (i === 0) tctx.moveTo(px, py); else tctx.lineTo(px, py);
+    });
+    tctx.closePath();
+    tctx.fill();
+
+    // Thick white finger & palm bones
+    tctx.lineWidth = scale;
+    const chains = [
+      [0,1,2,3,4], [0,5,6,7,8], [0,9,10,11,12], [0,13,14,15,16], [0,17,18,19,20], [5,9,13,17]
+    ];
+    for (const ch of chains) {
+      tctx.beginPath();
+      ch.forEach((idx, i) => {
+        const px = lm[idx].x * tw, py = lm[idx].y * th;
+        if (i === 0) tctx.moveTo(px, py); else tctx.lineTo(px, py);
+      });
+      tctx.stroke();
     }
   });
 }
@@ -503,39 +572,38 @@ function classifySingleHand(lm) {
   const middleThumbDist = d2(lm[12], lm[4]);
   const isTouchIndexThumb = indexThumbDist < palmScale * 0.45;
 
-  // 1. Thumbs Up / Down / Fist / A / O / C / 0
+  // 1. Thumbs Up / Down / O / C / A / 0 (S)
   if (!s.index && !s.middle && !s.ring && !s.pinky) {
-    if (s.thumbUpVertical && lm[4].y < wrist.y) return { label: "👍 YES", raw: "YES", conf: 0.96, sub: "Thumbs Up (YES)" };
-    if (s.thumbDownVertical && lm[4].y > wrist.y) return { label: "👎 NO", raw: "NO", conf: 0.96, sub: "Thumbs Down (NO)" };
-    // O shape vs C shape when fingers curve in
+    if (s.thumbUpVertical && lm[4].y < wrist.y) return { label: "👍 YES", raw: "YES", conf: 0.96, sub: "Thumbs Up ➔ YES" };
+    if (s.thumbDownVertical && lm[4].y > wrist.y) return { label: "👎 NO", raw: "NO", conf: 0.96, sub: "Thumbs Down ➔ NO" };
     if (isTouchIndexThumb && middleThumbDist < palmScale * 0.5) {
-      return { label: "O", raw: "O", conf: 0.89, sub: "Sign: Letter O" };
+      return { label: "O", raw: "O", conf: 0.89, sub: "Letter O (All tips touch thumb)" };
     }
     const indexArc = d2(lm[8], lm[5]);
     if (indexThumbDist > palmScale * 0.42 && indexThumbDist < palmScale * 1.1 && indexArc > palmScale * 0.55) {
-      return { label: "C", raw: "C", conf: 0.88, sub: "Sign: Letter C (Curved Arch)" };
+      return { label: "C", raw: "C", conf: 0.88, sub: "Letter C (Curved Arch)" };
     }
-    if (s.thumb) return { label: "A", raw: "A", conf: 0.92, sub: "Sign: Letter A" };
-    return { label: "0", raw: "0", conf: 0.90, sub: "Fist (Digit 0 / S)" };
+    if (s.thumb) return { label: "A", raw: "A", conf: 0.92, sub: "Letter A (Fist + Side Thumb)" };
+    return { label: "0", raw: "0", conf: 0.90, sub: "Digit 0 / Letter S (Closed Fist)" };
   }
 
   // 2. I Love You (🤟) vs Rock (🤘)
   if (s.index && s.pinky && !s.middle && !s.ring) {
-    if (s.thumb) return { label: "🤟 ILY", raw: "I LOVE YOU", conf: 0.96, sub: "Sign: I Love You" };
-    return { label: "🤘 ROCK", raw: "ROCK", conf: 0.94, sub: "Sign: Rock On" };
+    if (s.thumb) return { label: "🤟 ILY", raw: "I LOVE YOU", conf: 0.96, sub: "Sign ➔ I LOVE YOU" };
+    return { label: "🤘 ROCK", raw: "ROCK", conf: 0.94, sub: "Sign ➔ ROCK ON" };
   }
 
-  // 3. Pinky only -> I or Y
+  // 3. Pinky only -> Y or I
   if (s.pinky && !s.index && !s.middle && !s.ring) {
-    if (s.thumb) return { label: "Y", raw: "Y", conf: 0.95, sub: "Sign: Letter Y" };
-    return { label: "I", raw: "I", conf: 0.93, sub: "Sign: Letter I" };
+    if (s.thumb) return { label: "Y", raw: "Y", conf: 0.95, sub: "Letter Y (Thumb + Pinky)" };
+    return { label: "I", raw: "I", conf: 0.93, sub: "Letter I (Pinky Up)" };
   }
 
-  // 4. Index only -> 1, L, or D
+  // 4. Index only -> L, D, or 1
   if (s.index && !s.middle && !s.ring && !s.pinky) {
-    if (s.thumb) return { label: "L", raw: "L", conf: 0.95, sub: "Sign: Letter L" };
-    if (middleThumbDist < palmScale * 0.45) return { label: "D", raw: "D", conf: 0.91, sub: "Sign: Letter D" };
-    return { label: "1", raw: "1", conf: 0.93, sub: "Digit 1" };
+    if (s.thumb) return { label: "L", raw: "L", conf: 0.95, sub: "Letter L (Index + Thumb)" };
+    if (middleThumbDist < palmScale * 0.45) return { label: "D", raw: "D", conf: 0.91, sub: "Letter D (Index Up + Circle)" };
+    return { label: "1", raw: "1", conf: 0.93, sub: "Digit 1 (Index Up)" };
   }
 
   // 5. Index + Middle -> H (horizontal), R (crossed), V / 2 (spread), U (together)
@@ -543,52 +611,51 @@ function classifySingleHand(lm) {
     const dx = Math.abs(lm[8].x - lm[5].x);
     const dy = Math.abs(lm[8].y - lm[5].y);
     if (dx > dy * 1.4) {
-      return { label: "H", raw: "H", conf: 0.90, sub: "Sign: Letter H (Horizontal)" };
+      return { label: "H", raw: "H", conf: 0.90, sub: "Letter H (Horizontal 2 Fingers)" };
     }
     const tipDist = d2(lm[8], lm[12]);
     if (Math.abs(lm[8].x - lm[12].x) < palmScale * 0.15) {
-      return { label: "R", raw: "R", conf: 0.91, sub: "Sign: Letter R (Crossed)" };
+      return { label: "R", raw: "R", conf: 0.91, sub: "Letter R (Crossed Fingers)" };
     }
-    if (tipDist > palmScale * 0.35) return { label: "V", raw: "V", conf: 0.94, sub: "Letter V / Peace (Digit 2)" };
-    return { label: "U", raw: "U", conf: 0.90, sub: "Sign: Letter U" };
+    if (tipDist > palmScale * 0.35) return { label: "V", raw: "V", conf: 0.94, sub: "Letter V / PEACE (Digit 2)" };
+    return { label: "U", raw: "U", conf: 0.90, sub: "Letter U (2 Fingers Together)" };
   }
 
-  // 6. Index + Middle + Ring -> W / 3
+  // 6. Index + Middle + Ring -> W
   if (s.index && s.middle && s.ring && !s.pinky && !s.thumb) {
-    return { label: "W", raw: "W", conf: 0.93, sub: "Letter W (or 3)" };
+    return { label: "W", raw: "W", conf: 0.93, sub: "Letter W (3 Fingers Up)" };
   }
 
   // 7. F / OK / ASL 9
   if (isTouchIndexThumb && s.middle && s.ring && s.pinky) {
-    return { label: "👌 OK / F", raw: "OK", conf: 0.94, sub: "Letter F / OK Sign (ASL 9)" };
+    return { label: "👌 OK", raw: "OK", conf: 0.94, sub: "Sign: OK / Letter F / Digit 9" };
   }
 
-  // 8. O shape (with semi-extended index/middle)
+  // 8. O shape (partial)
   if (isTouchIndexThumb && middleThumbDist < palmScale * 0.5 && !s.pinky) {
-    return { label: "O", raw: "O", conf: 0.89, sub: "Sign: Letter O" };
+    return { label: "O", raw: "O", conf: 0.89, sub: "Letter O" };
   }
 
-  // 9. 4 fingers -> 4 (fingers spread) vs B (fingers held together)
+  // 9. 4 fingers -> 4 (spread) vs B (together)
   if (s.index && s.middle && s.ring && s.pinky && !s.thumb) {
     const fourSpread = d2(lm[8], lm[20]);
     if (fourSpread >= palmScale * 0.72) {
-      return { label: "4", raw: "4", conf: 0.93, sub: "Digit 4 (Spread 4 Fingers)" };
+      return { label: "4", raw: "4", conf: 0.93, sub: "Digit 4 (4 Spread Fingers)" };
     }
-    return { label: "B", raw: "B", conf: 0.92, sub: "Sign: Letter B (Fingers Together)" };
+    return { label: "B", raw: "B", conf: 0.92, sub: "Letter B (4 Fingers Together)" };
   }
 
   // 10. Open Hand -> 5 / HELLO
   if (digit === 5) {
-    return { label: "✋ HELLO", raw: "HELLO", conf: 0.96, sub: "Open Palm: HELLO (Digit 5)" };
+    return { label: "✋ HELLO", raw: "HELLO", conf: 0.96, sub: "Open Palm ➔ HELLO (Digit 5)" };
   }
 
   // 11. Digits 6, 7, 8, 9
   if (digit >= 6 && digit <= 9) {
-    return { label: String(digit), raw: String(digit), conf: 0.93, sub: `ASL Number: ${digit}` };
+    return { label: String(digit), raw: String(digit), conf: 0.93, sub: `ASL Digit ${digit}` };
   }
 
-  // Default number representation (e.g. ASL 3 = thumb + index + middle)
-  return { label: String(digit), raw: String(digit), conf: 0.85, sub: `Number: ${digit}` };
+  return { label: String(digit), raw: String(digit), conf: 0.85, sub: `Digit ${digit}` };
 }
 
 /* ---------- ALL-IN-ONE UNIFIED CLASSIFIER ---------- */
@@ -597,7 +664,6 @@ function classifyUnified(landmarksList) {
     return { label: null, raw: null, conf: 0, sub: "Show your hand(s) to camera", visualHands: [] };
   }
 
-  // TWO HANDS DETECTED: Positional Tens & Ones System + Two-Hand Words
   if (landmarksList.length >= 2) {
     const hands = landmarksList.map((lm, i) => {
       const visualX = 1 - lm[0].x;
@@ -613,7 +679,7 @@ function classifyUnified(landmarksList) {
     if (isHandThumbsUp(leftScreen.lm) && isHandThumbsUp(rightScreen.lm)) {
       return {
         label: "YES!", raw: "YES", conf: 0.98,
-        sub: "Both Hands Thumbs Up: YES!",
+        sub: "Both Hands Thumbs Up ➔ YES!",
         visualHands: [
           { lm: leftScreen.lm, role: "WORD", label: "YES" },
           { lm: rightScreen.lm, role: "WORD", label: "YES" }
@@ -624,7 +690,7 @@ function classifyUnified(landmarksList) {
     if (leftScreen.single.raw === "I LOVE YOU" && rightScreen.single.raw === "I LOVE YOU") {
       return {
         label: "❤️ LOVE", raw: "LOVE", conf: 0.98,
-        sub: "Both Hands ILY: LOVE!",
+        sub: "Both Hands ILY ➔ LOVE!",
         visualHands: [
           { lm: leftScreen.lm, role: "WORD", label: "LOVE" },
           { lm: rightScreen.lm, role: "WORD", label: "LOVE" }
@@ -641,7 +707,7 @@ function classifyUnified(landmarksList) {
       label: String(twoDigitNum),
       raw: String(twoDigitNum),
       conf: 0.98,
-      sub: `Left (Tens): ${tens} • Right (Ones): ${ones} ➔ Number: ${twoDigitNum} (Sum: ${sum})`,
+      sub: `Left (Tens): ${tens} • Right (Ones): ${ones} ➔ ${twoDigitNum} (Sum: ${sum})`,
       visualHands: [
         { lm: leftScreen.lm, role: "TENS", label: `TENS: ${tens}` },
         { lm: rightScreen.lm, role: "ONES", label: `ONES: ${ones}` }
@@ -649,7 +715,6 @@ function classifyUnified(landmarksList) {
     };
   }
 
-  // ONE HAND DETECTED
   const lm = landmarksList[0];
   const single = classifySingleHand(lm);
   return {
@@ -668,7 +733,7 @@ function isHandThumbsUp(lm) {
   return !s.index && !s.middle && !s.ring && !s.pinky && s.thumbUpVertical;
 }
 
-/* ---------- per-frame logic with temporal smoothing ---------- */
+/* ---------- per-frame temporal smoothing ---------- */
 let history = [], heldLabel = null, heldSince = 0, locked = false;
 
 function handle(res) {
@@ -684,9 +749,7 @@ function handle(res) {
 
   history.push(result); if (history.length > WINDOW) history.shift();
   const counts = {};
-  history.forEach(r => {
-    if (r.label) counts[r.label] = (counts[r.label] || 0) + 1;
-  });
+  history.forEach(r => { if (r.label) counts[r.label] = (counts[r.label] || 0) + 1; });
   const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
   const stableLabel = top && top[1] >= Math.ceil(WINDOW * 0.6) ? top[0] : null;
   const stableObj = stableLabel ? history.find(r => r.label === stableLabel) : null;
@@ -701,12 +764,10 @@ function show(label, conf, sub) {
   $("#confBar").style.width = Math.round(conf * 100) + "%";
 }
 
-/* ---------- hold-to-add with smart multi-digit join ---------- */
+/* ---------- hold-to-add with multi-digit join ---------- */
 function updateStable(label, rawValue) {
   const bar = $("#holdBar");
-  if (!label) {
-    heldLabel = null; locked = false; bar.style.width = "0"; return;
-  }
+  if (!label) { heldLabel = null; locked = false; bar.style.width = "0"; return; }
   const now = performance.now();
   if (label !== heldLabel) { heldLabel = label; heldSince = now; locked = false; }
   if (locked) { bar.style.width = "100%"; return; }
@@ -722,7 +783,7 @@ function updateStable(label, rawValue) {
 let text = "";
 function renderText() {
   const el = $("#text");
-  el.textContent = text || "Your text, numbers, words, or song lyrics appear here...";
+  el.textContent = text || "Predicted words, numbers, sentences & song lyrics appear here...";
   el.classList.toggle("placeholder", !text);
 }
 
@@ -754,22 +815,22 @@ $("#clrTextBtn").onclick = () => { text = ""; renderText(); };
 $("#demoSong1").onclick = () => {
   text = "Twinkle twinkle little star\nHow I wonder what you are\nUp above the world so high\nLike a diamond in the sky";
   renderText();
-  status("Loaded demo song: Twinkle Twinkle Little Star. Click 'Speak Text Aloud' to listen!");
+  status("Loaded demo song: Twinkle Twinkle Little Star.");
 };
 $("#demoSong2").onclick = () => {
   text = "Buddy you're a boy make a big noise\nPlaying in the street gonna be a big man someday\nWe will we will rock you";
   renderText();
-  status("Loaded demo song: We Will Rock You. Click 'Speak Text Aloud' to listen!");
+  status("Loaded demo song: We Will Rock You.");
 };
 $("#demoILY").onclick = () => {
   text = "I love you with all my heart\nAlways and forever";
   renderText();
-  status("Loaded sign phrase: I Love You. Click 'Speak Text Aloud' to listen!");
+  status("Loaded sign phrase: I Love You.");
 };
 $("#demoCount").onclick = () => {
   text = "1 2 3 23 234";
   renderText();
-  status("Loaded multi-digit sequence: 1, 2, 3, 23, 234.");
+  status("Loaded multi-digit sequence: 1 2 3 23 234.");
 };
 
 function speakPhrase(phrase) {
@@ -788,56 +849,79 @@ $("#speakBtn").onclick = () => {
 };
 
 /* =========================================================
-   SVG HAND POSE RENDERER FOR VISUAL BEGINNER CHARTS
+   HIGH-CONTRAST WHITE-ON-BLACK HAND SILHOUETTE SVG RENDERER
+   Matches the unmistakable black-and-white mask aesthetic!
    pose: [thumb, index, middle, ring, pinky]
-   states: 'up', 'down', 'side', 'touch', 'curve', 'cross', 'tdown', 'spread'
+   states: 'up', 'down', 'side', 'touch', 'curve', 'cross', 'tdown'
 ========================================================= */
 function singleHandSVG(pose, opts = {}) {
   const [th, ix, md, rg, pk] = pose || ["up","up","up","up","up"];
-  const accent = opts.accent || "var(--teal)";
-  const tag = opts.tag ? `<text x="45" y="77" text-anchor="middle" font-size="8.5" font-family="JetBrains Mono,monospace" font-weight="800" fill="${accent}">${esc(opts.tag)}</text>` : "";
-  const horiz = opts.horizontal ? ' transform="rotate(90 45 42)"' : "";
+  const fill = opts.fill || "#FFFFFF";
+  const crease = "#0B111E";
+  const accent = opts.accent || "#00F0D0";
+  const rotWrap = opts.horizontal ? ' transform="rotate(90 45 45)"' : "";
+  const tag = opts.tag
+    ? `<text x="45" y="87" text-anchor="middle" font-size="9" font-family="JetBrains Mono,monospace" font-weight="800" fill="${accent}">${esc(opts.tag)}</text>`
+    : "";
 
-  const fingerRect = (x, state, height, tilt = 0) => {
+  // Special custom shapes for unmistakable ASL clarity (C, O, X)
+  if (opts.custom === "C") {
+    return `<svg width="90" height="90" viewBox="0 0 90 90" aria-hidden="true">
+      <path d="M58 22 C44 12, 24 20, 22 44 C20 66, 39 77, 56 67 L52 57 C41 63, 32 57, 32 44 C32 30, 43 24, 53 31 Z" fill="${fill}" stroke="${crease}" stroke-width="1.2"/>
+      <rect x="24" y="64" width="17" height="14" rx="5" fill="${fill}"/>
+      ${tag}
+    </svg>`;
+  }
+  if (opts.custom === "O") {
+    return `<svg width="90" height="90" viewBox="0 0 90 90" aria-hidden="true">
+      <path d="M46 18 C30 18, 22 31, 24 47 C26 61, 35 68, 47 68 C58 68, 66 57, 65 42 C64 27, 57 18, 46 18 Z M46 30 C52 30, 55 36, 55 44 C55 52, 51 57, 46 57 C40 57, 35 51, 35 43 C35 35, 39 30, 46 30 Z" fill="${fill}" fill-rule="evenodd"/>
+      <rect x="36" y="64" width="20" height="15" rx="5" fill="${fill}"/>
+      ${tag}
+    </svg>`;
+  }
+
+  const drawFinger = (x, state, tipY, tilt = 0) => {
+    const cx = x + 4;
     if (state === "down") {
-      return `<rect x="${x}" y="34" width="9" height="14" rx="4.5" fill="var(--hand-down)" stroke="var(--line)" stroke-width="1"/>`;
+      return `<rect x="${x}" y="35" width="8.6" height="14" rx="4.3" fill="${fill}" stroke="${crease}" stroke-width="1.3"/>`;
     }
     if (state === "curve") {
-      return `<path d="M${x+4.5} 45 Q${x+4.5} 22 ${x+12} 22" fill="none" stroke="${accent}" stroke-width="7.5" stroke-linecap="round"/>`;
+      return `<path d="M${cx} 44 Q${cx} 25 ${cx+8} 27" fill="none" stroke="${fill}" stroke-width="7.8" stroke-linecap="round"/>
+              <circle cx="${cx+8}" cy="27" r="2" fill="${crease}"/>`;
     }
     if (state === "touch") {
-      return `<rect x="${x}" y="30" width="9" height="17" rx="4.5" fill="rgba(251,191,36,0.28)" stroke="var(--saffron)" stroke-width="1.5"/>
-              <circle cx="${x+4.5}" cy="31" r="3.5" fill="var(--saffron)"/>`;
+      return `<path d="M${cx} 44 Q${cx-4} 32 31 32" fill="none" stroke="${fill}" stroke-width="7.4" stroke-linecap="round"/>
+              <circle cx="31" cy="32" r="3.4" fill="#FBBF24"/>`;
     }
     if (state === "cross") {
-      return `<rect x="${x}" y="${42 - height}" width="8.5" height="${height}" rx="4.2" fill="${accent}" transform="rotate(${tilt} ${x+4} 42)"/>`;
+      return `<rect x="${x}" y="${tipY}" width="8.6" height="${44 - tipY}" rx="4.3" fill="${fill}" stroke="${crease}" stroke-width="1.1" transform="rotate(${tilt} ${cx} 42)"/>`;
     }
-    const y = 42 - height;
-    const rot = tilt ? ` transform="rotate(${tilt} ${x+4.5} 42)"` : "";
-    return `<rect x="${x}" y="${y}" width="9" height="${height}" rx="4.5" fill="${accent}"${rot}/>`;
+    const rot = tilt ? ` transform="rotate(${tilt} ${cx} 43)"` : "";
+    return `<rect x="${x}" y="${tipY}" width="8.6" height="${45 - tipY}" rx="4.3" fill="${fill}" stroke="${crease}" stroke-width="1.1"${rot}/>`;
   };
 
   let thumbEl = "";
   if (th === "up") {
-    thumbEl = `<rect x="10" y="23" width="8.5" height="23" rx="4.2" fill="${accent}" transform="rotate(-12 14 44)"/>`;
+    thumbEl = `<rect x="15" y="19" width="8.8" height="28" rx="4.4" fill="${fill}" stroke="${crease}" stroke-width="1.1" transform="rotate(-10 20 44)"/>`;
   } else if (th === "side") {
-    thumbEl = `<rect x="4" y="39" width="21" height="8.5" rx="4.2" fill="${accent}" transform="rotate(-10 22 43)"/>`;
+    thumbEl = `<rect x="6" y="42" width="24" height="9" rx="4.5" fill="${fill}" stroke="${crease}" stroke-width="1.1" transform="rotate(-16 26 46)"/>`;
   } else if (th === "tdown") {
-    thumbEl = `<rect x="12" y="44" width="9" height="23" rx="4.5" fill="var(--danger)"/>`;
+    thumbEl = `<rect x="17" y="46" width="9" height="27" rx="4.5" fill="${fill}" stroke="${crease}" stroke-width="1.1"/>`;
   } else if (th === "touch") {
-    thumbEl = `<path d="M18 46 Q14 34 26 31" fill="none" stroke="var(--saffron)" stroke-width="7.5" stroke-linecap="round"/>
-               <circle cx="27" cy="31" r="3.5" fill="var(--saffron)"/>`;
+    thumbEl = `<path d="M25 50 Q19 37 31 32" fill="none" stroke="${fill}" stroke-width="8" stroke-linecap="round"/>
+               <circle cx="31" cy="32" r="3.4" fill="#FBBF24"/>`;
   } else {
-    thumbEl = `<rect x="19" y="42" width="18" height="7.5" rx="3.7" fill="var(--hand-down)" stroke="var(--line)" stroke-width="1"/>`;
+    thumbEl = `<rect x="27" y="42" width="22" height="8.5" rx="4.2" fill="${fill}" stroke="${crease}" stroke-width="1.4"/>`;
   }
 
-  return `<svg width="88" height="80" viewBox="0 0 90 82" aria-hidden="true">
-    <g${horiz}>
-      <rect x="22" y="40" width="44" height="26" rx="9" fill="var(--hand-palm)" stroke="var(--line)" stroke-width="1.4"/>
-      ${fingerRect(23, ix, 30, ix === "cross" ? 10 : (opts.spread ? -10 : 0))}
-      ${fingerRect(34, md, 33, md === "cross" ? -12 : (opts.spread ? -3 : 0))}
-      ${fingerRect(45, rg, 30, opts.spread ? 4 : 0)}
-      ${fingerRect(56, pk, 24, opts.spread ? 12 : 0)}
+  return `<svg width="90" height="90" viewBox="0 0 90 90" aria-hidden="true">
+    <g${rotWrap}>
+      <rect x="34" y="65" width="24" height="14" rx="4" fill="${fill}"/>
+      <path d="M27 46 C26 39, 30 35, 36 35 L58 35 C64 36, 66 42, 65 50 L62 64 C60 70, 54 72, 46 72 C36 72, 29 68, 28 59 Z" fill="${fill}" stroke="${crease}" stroke-width="1.1"/>
+      ${drawFinger(28.5, ix, 12, ix === "cross" ? 11 : (opts.spread ? -10 : 0))}
+      ${drawFinger(37.5, md, 8, md === "cross" ? -12 : (opts.spread ? -3 : 0))}
+      ${drawFinger(46.5, rg, 12, opts.spread ? 4 : 0)}
+      ${drawFinger(55.5, pk, 19, opts.spread ? 12 : 0)}
       ${thumbEl}
     </g>
     ${tag}
@@ -846,271 +930,187 @@ function singleHandSVG(pose, opts = {}) {
 
 function renderItemSVG(item) {
   if (item.dualPose) {
-    return `<div style="display:flex;align-items:center;gap:6px">
-      ${singleHandSVG(item.dualPose.left, { accent: "var(--teal)", tag: item.dualPose.leftTag || "TENS", spread: true })}
-      <span style="font:800 14px var(--mono);color:var(--muted)">+</span>
-      ${singleHandSVG(item.dualPose.right, { accent: "var(--saffron)", tag: item.dualPose.rightTag || "ONES", spread: true })}
+    return `<div style="display:flex;align-items:center;gap:4px">
+      ${singleHandSVG(item.dualPose.left, { accent: "#00F0D0", tag: item.dualPose.leftTag || "TENS", spread: true })}
+      <span style="font:800 13px var(--mono);color:#64748B">+</span>
+      ${singleHandSVG(item.dualPose.right, { accent: "#FBBF24", tag: item.dualPose.rightTag || "ONES", spread: true })}
     </div>`;
   }
   return singleHandSVG(item.pose || ["up","up","up","up","up"], item.poseOpts || {});
 }
 
 /* =========================================================
-   COMPLETE SIGN CATALOG (0–99, Full A–Z, Words, Songs)
+   COMPLETE SYMBOL DICTIONARY (0–99, Full A–Z, Words, Songs)
 ========================================================= */
 const SIGN_CATALOG = [
-  // --- Numbers (Positional + Single Digits 0–9) ---
-  {
-    id: "num-23", symbol: "23", badgeClass: "tens", title: "Number 23 (Tens & Ones)",
-    cat: "numbers", catLabel: "Positional 2-Digit", live: true,
-    desc: "Show 2 hands together: Screen-Left = 2 (Tens), Screen-Right = 3 (Ones) ➔ 23!",
-    anatomy: "Left Hand: 2 fingers (Tens = 20). Right Hand: 3 fingers (Ones = 3).",
-    dualPose: { left: ["down","up","up","down","down"], right: ["up","up","up","down","down"], leftTag: "TENS: 2", rightTag: "ONES: 3" },
-    steps: [
-      "Bring both hands into view simultaneously.",
-      "Hold your Left Hand (screen-left) with 2 fingers up. This sets TENS = 20.",
-      "Hold your Right Hand (screen-right) with 3 fingers up. This sets ONES = 3.",
-      "AI computes 2 × 10 + 3 = 23 and displays glowing TENS / ONES wrist badges.",
-      "Hold steady for ~1 second to append '23' into your spelled text."
-    ],
-    insertVal: "23"
-  },
-  {
-    id: "num-234", symbol: "234", badgeClass: "tens", title: "3-Digit Numbers (e.g. 234)",
-    cat: "numbers", catLabel: "Positional 3-Digit", live: true,
-    desc: "Show 23 with both hands, hold to append, then show 4 spread fingers to build 234!",
-    anatomy: "Step 1: 23 (Tens+Ones) ➔ Step 2: 4 fingers spread ➔ 234.",
-    dualPose: { left: ["down","up","up","down","down"], right: ["down","up","up","up","up"], leftTag: "FIRST: 23", rightTag: "NEXT: 4" },
-    steps: [
-      "Make sure 'Join multi-digit numbers' is checked (ON by default).",
-      "Show 23 with two hands (Left: 2, Right: 3) and hold ~1s until '23' is added.",
-      "Lower your hands briefly, then raise 4 spread fingers (or Left: 0 fist + Right: 4).",
-      "Hold ~1s: the app joins 23 + 4 automatically to form 234!"
-    ],
-    insertVal: "234"
-  },
-  {
-    id: "num-0", symbol: "0", badgeClass: "", title: "Digit 0 (Closed Fist)",
-    cat: "numbers", catLabel: "Digit 0–9", live: true,
-    desc: "Close all fingers into a fist. Also acts as 0 in Tens or Ones place.",
-    anatomy: "All 4 fingers and thumb closed in a fist.",
-    pose: ["down","down","down","down","down"],
-    steps: ["Curl all 4 fingers into your palm.", "Rest your thumb across the front.", "Used as 0 on its own or in 2-digit numbers like 20 (Left: 2, Right: 0)."],
-    insertVal: "0"
-  },
-  {
-    id: "num-1", symbol: "1", badgeClass: "", title: "Digit 1",
-    cat: "numbers", catLabel: "Digit 0–9", live: true,
-    desc: "Extend your index finger straight up; curl middle, ring, pinky, and thumb.",
-    anatomy: "Index UP; Thumb, Middle, Ring, Pinky folded.",
-    pose: ["down","up","down","down","down"],
-    steps: ["Point index finger straight up.", "Keep other 3 fingers and thumb folded down."],
-    insertVal: "1"
-  },
-  {
-    id: "num-2", symbol: "2", badgeClass: "", title: "Digit 2",
-    cat: "numbers", catLabel: "Digit 0–9", live: true,
-    desc: "Extend index and middle fingers spread in a V-shape.",
-    anatomy: "Index & Middle UP (spread); others folded.",
-    pose: ["down","up","up","down","down"], poseOpts: { spread: true },
-    steps: ["Raise index and middle fingers in a V.", "Curl ring, pinky, and thumb down."],
-    insertVal: "2"
-  },
-  {
-    id: "num-3", symbol: "3", badgeClass: "", title: "Digit 3 (ASL Three)",
-    cat: "numbers", catLabel: "Digit 0–9", live: true,
-    desc: "Extend Thumb, Index, and Middle fingers upright.",
-    anatomy: "Thumb, Index, Middle UP; Ring & Pinky folded.",
-    pose: ["up","up","up","down","down"], poseOpts: { spread: true },
-    steps: ["Raise thumb, index, and middle fingers.", "Keep ring and pinky curled down.", "In ASL, 3 uses thumb + index + middle (so W is not confused with 3)."],
-    insertVal: "3"
-  },
-  {
-    id: "num-4", symbol: "4", badgeClass: "", title: "Digit 4 (Spread Fingers)",
-    cat: "numbers", catLabel: "Digit 0–9", live: true,
-    desc: "Raise 4 fingers SPREAD apart with thumb tucked across palm.",
-    anatomy: "4 fingers UP and spread apart; Thumb folded.",
-    pose: ["down","up","up","up","up"], poseOpts: { spread: true },
-    steps: ["Extend index, middle, ring, and pinky straight up.", "Spread the 4 fingers apart (if pressed tightly together, it reads as Letter B).", "Tuck your thumb across your palm."],
-    insertVal: "4"
-  },
-  {
-    id: "num-5", symbol: "5", badgeClass: "", title: "Digit 5 (All 5 Fingers)",
-    cat: "numbers", catLabel: "Digit 0–9", live: true,
-    desc: "Open all 5 fingers comfortably spread.",
-    anatomy: "All 5 fingers open.",
-    pose: ["side","up","up","up","up"], poseOpts: { spread: true },
-    steps: ["Open all 5 fingers facing the camera.", "Counts as 5 in two-hand numbers (e.g. 55) and as HELLO with one hand."],
-    insertVal: "5"
-  },
-  {
-    id: "num-6", symbol: "6", badgeClass: "", title: "Digit 6 (ASL Pinky Touch)",
-    cat: "numbers", catLabel: "ASL Digit 6–9", live: true,
-    desc: "Touch thumb tip to pinky tip; keep index, middle, and ring up.",
-    anatomy: "Thumb touches Pinky; Index, Middle, Ring UP.",
-    pose: ["touch","up","up","up","touch"],
-    steps: ["Raise index, middle, and ring straight up.", "Touch the tip of your thumb to the tip of your pinky."],
-    insertVal: "6"
-  },
-  {
-    id: "num-7", symbol: "7", badgeClass: "", title: "Digit 7 (ASL Ring Touch)",
-    cat: "numbers", catLabel: "ASL Digit 6–9", live: true,
-    desc: "Touch thumb tip to ring finger tip; keep index, middle, and pinky up.",
-    anatomy: "Thumb touches Ring; Index, Middle, Pinky UP.",
-    pose: ["touch","up","up","touch","up"],
-    steps: ["Raise index, middle, and pinky straight up.", "Touch the tip of your thumb to the tip of your ring finger."],
-    insertVal: "7"
-  },
-  {
-    id: "num-8", symbol: "8", badgeClass: "", title: "Digit 8 (ASL Middle Touch)",
-    cat: "numbers", catLabel: "ASL Digit 6–9", live: true,
-    desc: "Touch thumb tip to middle finger tip; keep index, ring, and pinky up.",
-    anatomy: "Thumb touches Middle; Index, Ring, Pinky UP.",
-    pose: ["touch","up","touch","up","up"],
-    steps: ["Raise index, ring, and pinky straight up.", "Touch the tip of your thumb to the tip of your middle finger."],
-    insertVal: "8"
-  },
-  {
-    id: "num-9", symbol: "9", badgeClass: "", title: "Digit 9 (ASL Index Touch)",
-    cat: "numbers", catLabel: "ASL Digit 6–9", live: true,
-    desc: "Touch thumb tip to index tip forming an O; keep middle, ring, and pinky up.",
-    anatomy: "Thumb touches Index; Middle, Ring, Pinky UP.",
-    pose: ["touch","touch","up","up","up"],
-    steps: ["Touch thumb tip to index tip.", "Extend middle, ring, and pinky straight up."],
-    insertVal: "9"
-  },
+  // --- Numbers ---
+  { id:"num-23", symbol:"23", meaning:"Two-Digit: 23", badgeClass:"tens", title:"Number 23 (Tens & Ones)",
+    cat:"numbers", catLabel:"Positional 2-Digit", live:true,
+    desc:"Left hand shows 2 (Tens = 20), Right hand shows 3 (Ones = 3) ➔ 23.",
+    anatomy:"Left Hand: 2 UP (TENS) • Right Hand: 3 UP (ONES).",
+    dualPose:{ left:["down","up","up","down","down"], right:["up","up","up","down","down"], leftTag:"TENS: 2", rightTag:"ONES: 3" },
+    steps:["Bring both hands into view together.","Show 2 fingers on your screen-left hand (TENS = 20).","Show 3 fingers on your screen-right hand (ONES = 3).","Hold ~1s to type 23."], insertVal:"23" },
+  { id:"num-234", symbol:"234", meaning:"Three-Digit: 234", badgeClass:"tens", title:"3-Digit Numbers (e.g. 234)",
+    cat:"numbers", catLabel:"Positional 3-Digit", live:true,
+    desc:"Form 23 with two hands, hold ~1s, then show 4 spread fingers ➔ 234!",
+    anatomy:"Step 1: 23 (Tens+Ones) ➔ Step 2: 4 spread ➔ 234.",
+    dualPose:{ left:["down","up","up","down","down"], right:["down","up","up","up","up"], leftTag:"FIRST: 23", rightTag:"NEXT: 4" },
+    steps:["Keep 'Join digits' checked.","Form 23 with two hands and wait ~1s until 23 types.","Lower hands briefly, then show 4 spread fingers.","Hold ~1s: 23 + 4 joins automatically into 234!"], insertVal:"234" },
+  { id:"num-0", symbol:"0", meaning:"Zero / Letter S", badgeClass:"", title:"Digit 0 (Fist)", cat:"numbers", catLabel:"Digit 0–9", live:true,
+    desc:"Closed fist with thumb folded across front.", anatomy:"All fingers curled, thumb across.",
+    pose:["down","down","down","down","down"], steps:["Curl all 4 fingers into palm.","Fold thumb across front."], insertVal:"0" },
+  { id:"num-1", symbol:"1", meaning:"Number One", badgeClass:"", title:"Digit 1", cat:"numbers", catLabel:"Digit 0–9", live:true,
+    desc:"Index finger straight up; all others folded.", anatomy:"Index UP; others folded.",
+    pose:["down","up","down","down","down"], steps:["Point index finger straight up.","Keep middle, ring, pinky, and thumb folded."], insertVal:"1" },
+  { id:"num-2", symbol:"2", meaning:"Number Two", badgeClass:"", title:"Digit 2", cat:"numbers", catLabel:"Digit 0–9", live:true,
+    desc:"Index and middle fingers raised in a spread V.", anatomy:"Index + Middle UP (spread).",
+    pose:["down","up","up","down","down"], poseOpts:{spread:true}, steps:["Raise index and middle in a V.","Fold ring, pinky, and thumb."], insertVal:"2" },
+  { id:"num-3", symbol:"3", meaning:"Number Three", badgeClass:"", title:"Digit 3 (ASL Three)", cat:"numbers", catLabel:"Digit 0–9", live:true,
+    desc:"Thumb, Index, and Middle fingers extended.", anatomy:"Thumb + Index + Middle UP.",
+    pose:["up","up","up","down","down"], poseOpts:{spread:true}, steps:["Raise thumb, index, and middle.","Fold ring and pinky down."], insertVal:"3" },
+  { id:"num-4", symbol:"4", meaning:"Number Four", badgeClass:"", title:"Digit 4 (Spread)", cat:"numbers", catLabel:"Digit 0–9", live:true,
+    desc:"4 fingers UP and spread apart; thumb tucked across palm.", anatomy:"4 fingers SPREAD; Thumb tucked.",
+    pose:["down","up","up","up","up"], poseOpts:{spread:true}, steps:["Extend 4 fingers and spread them apart.","Fold thumb across palm."], insertVal:"4" },
+  { id:"num-5", symbol:"5", meaning:"Five / Hello", badgeClass:"", title:"Digit 5 (Open Palm)", cat:"numbers", catLabel:"Digit 0–9", live:true,
+    desc:"All 5 fingers open facing the camera.", anatomy:"All 5 fingers open.",
+    pose:["side","up","up","up","up"], poseOpts:{spread:true}, steps:["Open all 5 fingers comfortably spread."], insertVal:"5" },
+  { id:"num-6", symbol:"6", meaning:"Number Six", badgeClass:"", title:"Digit 6 (Pinky Touch)", cat:"numbers", catLabel:"ASL 6–9", live:true,
+    desc:"Thumb touches pinky tip; other 3 fingers straight up.", anatomy:"Thumb + Pinky touch; 3 UP.",
+    pose:["touch","up","up","up","touch"], steps:["Raise index, middle, and ring.","Touch thumb tip to pinky tip."], insertVal:"6" },
+  { id:"num-7", symbol:"7", meaning:"Number Seven", badgeClass:"", title:"Digit 7 (Ring Touch)", cat:"numbers", catLabel:"ASL 6–9", live:true,
+    desc:"Thumb touches ring finger tip; other 3 fingers straight up.", anatomy:"Thumb + Ring touch; 3 UP.",
+    pose:["touch","up","up","touch","up"], steps:["Raise index, middle, and pinky.","Touch thumb tip to ring tip."], insertVal:"7" },
+  { id:"num-8", symbol:"8", meaning:"Number Eight", badgeClass:"", title:"Digit 8 (Middle Touch)", cat:"numbers", catLabel:"ASL 6–9", live:true,
+    desc:"Thumb touches middle finger tip; other 3 fingers straight up.", anatomy:"Thumb + Middle touch; 3 UP.",
+    pose:["touch","up","touch","up","up"], steps:["Raise index, ring, and pinky.","Touch thumb tip to middle tip."], insertVal:"8" },
+  { id:"num-9", symbol:"9", meaning:"Nine / OK / F", badgeClass:"", title:"Digit 9 (Index Touch)", cat:"numbers", catLabel:"ASL 6–9", live:true,
+    desc:"Thumb touches index tip in a circle; other 3 fingers straight up.", anatomy:"Thumb + Index touch; 3 UP.",
+    pose:["touch","touch","up","up","up"], steps:["Touch thumb tip to index tip.","Keep middle, ring, and pinky straight up."], insertVal:"9" },
 
   // --- Full A-Z Alphabet ---
-  { id:"alpha-a", symbol:"A", badgeClass:"", title:"Letter A", cat:"alpha", catLabel:"Alphabet", live:true,
-    desc:"Closed fist with thumb upright alongside the index knuckle.", anatomy:"4 fingers curled; Thumb upright on side.",
-    pose:["up","down","down","down","down"], steps:["Curl all 4 fingers into palm.","Keep thumb vertical beside your index finger (not tucked in front)."], insertVal:"A" },
-  { id:"alpha-b", symbol:"B", badgeClass:"", title:"Letter B", cat:"alpha", catLabel:"Alphabet", live:true,
-    desc:"4 fingers straight up pressed TIGHTLY together, thumb across palm.", anatomy:"4 fingers pressed together; Thumb across palm.",
-    pose:["down","up","up","up","up"], steps:["Extend 4 fingers straight up with NO gaps between them.","Fold thumb flat across the palm."], insertVal:"B" },
-  { id:"alpha-c", symbol:"C", badgeClass:"", title:"Letter C", cat:"alpha", catLabel:"Alphabet", live:true,
-    desc:"Curve all fingers and thumb into a semicircular 'C' arch.", anatomy:"Fingers & thumb arched in a 'C'.",
-    pose:["touch","curve","curve","curve","curve"], steps:["Curve all 4 fingers gently downward.","Curve thumb upward opposite the fingers, leaving an open C-gap."], insertVal:"C" },
-  { id:"alpha-d", symbol:"D", badgeClass:"", title:"Letter D", cat:"alpha", catLabel:"Alphabet", live:true,
-    desc:"Index straight up; middle, ring, pinky curve to meet thumb tip.", anatomy:"Index UP; other 3 fingers touch Thumb.",
-    pose:["touch","up","touch","touch","touch"], steps:["Point index finger straight up.","Touch tips of middle, ring, and pinky to your thumb tip."], insertVal:"D" },
-  { id:"alpha-e", symbol:"E", badgeClass:"", title:"Letter E", cat:"alpha", catLabel:"Alphabet", live:false,
-    desc:"Curl all 4 fingertips down tightly onto the folded thumb.", anatomy:"Fingertips bent onto tucked thumb.",
-    pose:["down","curve","curve","curve","curve"], steps:["Curl all 4 fingers tightly so fingertips touch the top of your thumb.","Tuck thumb horizontally across the palm beneath them."], insertVal:"E" },
-  { id:"alpha-f", symbol:"F", badgeClass:"", title:"Letter F", cat:"alpha", catLabel:"Alphabet", live:true,
-    desc:"Index and thumb tips touch in a circle; other 3 fingers straight up.", anatomy:"Index+Thumb circle; Middle, Ring, Pinky UP.",
-    pose:["touch","touch","up","up","up"], steps:["Touch index tip to thumb tip.","Extend middle, ring, and pinky straight up."], insertVal:"F" },
-  { id:"alpha-g", symbol:"G", badgeClass:"", title:"Letter G", cat:"alpha", catLabel:"Alphabet", live:false,
-    desc:"Index and thumb point horizontally parallel like pinching a small gap.", anatomy:"Index & Thumb horizontal sideways; others curled.",
-    pose:["up","up","down","down","down"], poseOpts:{horizontal:true}, steps:["Turn wrist sideways.","Point index finger and thumb horizontally parallel to each other."], insertVal:"G" },
-  { id:"alpha-h", symbol:"H", badgeClass:"", title:"Letter H", cat:"alpha", catLabel:"Alphabet", live:true,
-    desc:"Index and middle fingers extended together horizontally sideways.", anatomy:"Index & Middle horizontal sideways; others curled.",
-    pose:["down","up","up","down","down"], poseOpts:{horizontal:true}, steps:["Extend index and middle fingers pressed together.","Point them horizontally across the camera frame."], insertVal:"H" },
-  { id:"alpha-i", symbol:"I", badgeClass:"", title:"Letter I", cat:"alpha", catLabel:"Alphabet", live:true,
-    desc:"Closed fist with ONLY the pinky finger straight up.", anatomy:"Pinky UP; all other fingers folded.",
-    pose:["down","down","down","down","up"], steps:["Make a fist.","Extend only your pinky straight up."], insertVal:"I" },
-  { id:"alpha-j", symbol:"J", badgeClass:"", title:"Letter J", cat:"alpha", catLabel:"Alphabet", live:false,
-    desc:"Hold Letter I (pinky up) and trace a curved 'J' scoop in the air.", anatomy:"Pinky UP, scoop downward into a J hook.",
-    pose:["down","down","down","down","up"], steps:["Make the 'I' sign (pinky straight up).","Sweep your pinky downward and curve forward like drawing the letter J."], insertVal:"J" },
-  { id:"alpha-k", symbol:"K", badgeClass:"", title:"Letter K", cat:"alpha", catLabel:"Alphabet", live:false,
-    desc:"Index & middle up in a V with thumb tucked up between their base.", anatomy:"Index & Middle in V; Thumb wedged between them.",
-    pose:["up","up","up","down","down"], poseOpts:{spread:true}, steps:["Raise index and middle in a V.","Place your thumb tip against the base/middle knuckle of the middle finger."], insertVal:"K" },
-  { id:"alpha-l", symbol:"L", badgeClass:"", title:"Letter L", cat:"alpha", catLabel:"Alphabet", live:true,
-    desc:"Index straight up and thumb extended sideways at 90°.", anatomy:"Index UP + Thumb SIDE (90°); others curled.",
-    pose:["side","up","down","down","down"], steps:["Point index straight up.","Stick thumb straight out sideways to form an L."], insertVal:"L" },
-  { id:"alpha-m", symbol:"M", badgeClass:"", title:"Letter M", cat:"alpha", catLabel:"Alphabet", live:false,
-    desc:"Tuck thumb underneath 3 fingers (Index, Middle, Ring) folded over it.", anatomy:"3 fingers draped over tucked thumb.",
-    pose:["down","curve","curve","curve","down"], steps:["Place thumb across palm toward pinky.","Fold index, middle, and ring fingers down over your thumb (3 humps = M)."], insertVal:"M" },
-  { id:"alpha-n", symbol:"N", badgeClass:"", title:"Letter N", cat:"alpha", catLabel:"Alphabet", live:false,
-    desc:"Tuck thumb underneath 2 fingers (Index, Middle) folded over it.", anatomy:"2 fingers draped over tucked thumb.",
-    pose:["down","curve","curve","down","down"], steps:["Place thumb across palm.","Fold index and middle fingers down over your thumb (2 humps = N)."], insertVal:"N" },
-  { id:"alpha-o", symbol:"O", badgeClass:"", title:"Letter O", cat:"alpha", catLabel:"Alphabet", live:true,
-    desc:"Curve all fingertips together to touch the thumb tip in a closed circle.", anatomy:"All fingertips meet thumb tip in an 'O'.",
-    pose:["touch","touch","touch","touch","touch"], steps:["Curve all fingers and thumb.","Touch all fingertips against the thumb tip to form an O."], insertVal:"O" },
-  { id:"alpha-p", symbol:"P", badgeClass:"", title:"Letter P", cat:"alpha", catLabel:"Alphabet", live:false,
-    desc:"Form Letter K and point your hand downward toward the floor.", anatomy:"Upside-down K: Index forward, Middle down, Thumb between.",
-    pose:["tdown","up","up","down","down"], steps:["Make the K handshape (index, middle, thumb between).","Tilt your wrist downward so the fingers point down."], insertVal:"P" },
-  { id:"alpha-q", symbol:"Q", badgeClass:"", title:"Letter Q", cat:"alpha", catLabel:"Alphabet", live:false,
-    desc:"Form Letter G and point index and thumb downward toward the floor.", anatomy:"Index & Thumb pointing downward.",
-    pose:["tdown","down","down","down","down"], steps:["Make the G pinching shape (index + thumb).","Point both fingers straight downward."], insertVal:"Q" },
-  { id:"alpha-r", symbol:"R", badgeClass:"", title:"Letter R", cat:"alpha", catLabel:"Alphabet", live:true,
-    desc:"Extend index and middle fingers straight up and cross them over each other.", anatomy:"Index & Middle CROSSED; others folded.",
-    pose:["down","cross","cross","down","down"], steps:["Raise index and middle fingers.","Cross the middle finger behind/over the index finger (like crossing fingers for luck)."], insertVal:"R" },
-  { id:"alpha-s", symbol:"S", badgeClass:"", title:"Letter S", cat:"alpha", catLabel:"Alphabet", live:true,
-    desc:"Tightly closed fist with thumb folded across the front of the fingers.", anatomy:"Closed fist; Thumb locked across front.",
-    pose:["down","down","down","down","down"], steps:["Curl all 4 fingers tightly.","Wrap thumb across the front of your curled fingers."], insertVal:"S" },
-  { id:"alpha-t", symbol:"T", badgeClass:"", title:"Letter T", cat:"alpha", catLabel:"Alphabet", live:false,
-    desc:"Closed fist with thumb tucked tightly between the index and middle fingers.", anatomy:"Fist closed; Thumb peeking between Index & Middle.",
-    pose:["up","curve","down","down","down"], steps:["Curl fingers into a fist.","Tuck your thumb tip up between your index and middle fingers."], insertVal:"T" },
-  { id:"alpha-u", symbol:"U", badgeClass:"", title:"Letter U", cat:"alpha", catLabel:"Alphabet", live:true,
-    desc:"Index and middle fingers straight up pressed tightly together.", anatomy:"Index & Middle UP touching; others curled.",
-    pose:["down","up","up","down","down"], steps:["Extend index and middle straight up.","Keep them pressed tightly together side-by-side."], insertVal:"U" },
-  { id:"alpha-v", symbol:"V", badgeClass:"", title:"Letter V", cat:"alpha", catLabel:"Alphabet", live:true,
-    desc:"Index and middle fingers straight up spread apart into a V.", anatomy:"Index & Middle UP spread; others curled.",
-    pose:["down","up","up","down","down"], poseOpts:{spread:true}, steps:["Extend index and middle fingers.","Spread them wide into a V."], insertVal:"V" },
-  { id:"alpha-w", symbol:"W", badgeClass:"", title:"Letter W", cat:"alpha", catLabel:"Alphabet", live:true,
-    desc:"Index, middle, and ring fingers straight up spread apart like a W.", anatomy:"Index, Middle, Ring UP; Pinky & Thumb curled.",
-    pose:["down","up","up","up","down"], poseOpts:{spread:true}, steps:["Extend index, middle, and ring fingers.","Hold pinky down with your thumb."], insertVal:"W" },
-  { id:"alpha-x", symbol:"X", badgeClass:"", title:"Letter X", cat:"alpha", catLabel:"Alphabet", live:false,
-    desc:"Hook your index finger bent like a claw/hook; other fingers closed.", anatomy:"Index hooked/curved; others in fist.",
-    pose:["down","curve","down","down","down"], steps:["Raise your index finger, then bend the top two joints into a hook.","Keep middle, ring, pinky, and thumb closed."], insertVal:"X" },
-  { id:"alpha-y", symbol:"Y", badgeClass:"", title:"Letter Y", cat:"alpha", catLabel:"Alphabet", live:true,
-    desc:"Extend thumb and pinky out sideways (hang-loose / shaka shape).", anatomy:"Thumb & Pinky extended; middle 3 folded.",
-    pose:["side","down","down","down","up"], steps:["Extend thumb out one side and pinky out the other.","Curl index, middle, and ring down into palm."], insertVal:"Y" },
-  { id:"alpha-z", symbol:"Z", badgeClass:"", title:"Letter Z", cat:"alpha", catLabel:"Alphabet", live:false,
-    desc:"Point index finger straight out and draw a zigzag 'Z' in the air.", anatomy:"Index pointing, trace a Z motion.",
-    pose:["down","up","down","down","down"], steps:["Point your index finger (like Digit 1).","Draw a Z in the air: left-to-right, diagonal down, left-to-right."], insertVal:"Z" },
+  { id:"alpha-a", symbol:"A", meaning:"Letter A", badgeClass:"", title:"Letter A", cat:"alpha", catLabel:"Alphabet", live:true,
+    desc:"Closed fist with thumb upright alongside index knuckle.", anatomy:"Fist + Thumb upright on side.",
+    pose:["up","down","down","down","down"], steps:["Curl all 4 fingers into palm.","Keep thumb upright beside index knuckle."], insertVal:"A" },
+  { id:"alpha-b", symbol:"B", meaning:"Letter B", badgeClass:"", title:"Letter B", cat:"alpha", catLabel:"Alphabet", live:true,
+    desc:"4 fingers straight up pressed TIGHTLY together; thumb across palm.", anatomy:"4 fingers TOGETHER; Thumb folded.",
+    pose:["down","up","up","up","up"], steps:["Hold 4 fingers straight up touching side-by-side.","Tuck thumb flat across palm."], insertVal:"B" },
+  { id:"alpha-c", symbol:"C", meaning:"Letter C", badgeClass:"", title:"Letter C", cat:"alpha", catLabel:"Alphabet", live:true,
+    desc:"Curved hand forming a semicircular 'C' arch.", anatomy:"Fingers & thumb arched like a C.",
+    pose:["touch","curve","curve","curve","curve"], poseOpts:{custom:"C"}, steps:["Curve fingers downward and thumb upward into a C shape."], insertVal:"C" },
+  { id:"alpha-d", symbol:"D", meaning:"Letter D", badgeClass:"", title:"Letter D", cat:"alpha", catLabel:"Alphabet", live:true,
+    desc:"Index straight up; middle, ring, and pinky touch thumb tip.", anatomy:"Index UP; 3 fingers meet Thumb.",
+    pose:["touch","up","touch","touch","touch"], steps:["Point index straight up.","Touch middle, ring, pinky tips to thumb."], insertVal:"D" },
+  { id:"alpha-e", symbol:"E", meaning:"Letter E", badgeClass:"", title:"Letter E", cat:"alpha", catLabel:"Alphabet", live:false,
+    desc:"All 4 fingertips curled down resting on top of tucked thumb.", anatomy:"4 fingertips curled onto thumb.",
+    pose:["down","curve","curve","curve","curve"], steps:["Bend 4 fingertips tightly down onto tucked thumb."], insertVal:"E" },
+  { id:"alpha-f", symbol:"F", meaning:"Letter F", badgeClass:"", title:"Letter F", cat:"alpha", catLabel:"Alphabet", live:true,
+    desc:"Index and thumb touch in a ring; other 3 fingers straight up.", anatomy:"Index + Thumb ring; 3 fingers UP.",
+    pose:["touch","touch","up","up","up"], steps:["Touch index tip to thumb tip.","Extend middle, ring, and pinky up."], insertVal:"F" },
+  { id:"alpha-g", symbol:"G", meaning:"Letter G", badgeClass:"", title:"Letter G", cat:"alpha", catLabel:"Alphabet", live:false,
+    desc:"Index and thumb extended horizontally parallel sideways.", anatomy:"Index & Thumb horizontal sideways.",
+    pose:["up","up","down","down","down"], poseOpts:{horizontal:true}, steps:["Turn hand sideways.","Point index and thumb parallel horizontally."], insertVal:"G" },
+  { id:"alpha-h", symbol:"H", meaning:"Letter H", badgeClass:"", title:"Letter H", cat:"alpha", catLabel:"Alphabet", live:true,
+    desc:"Index and middle fingers together pointing horizontally sideways.", anatomy:"Index & Middle horizontal sideways.",
+    pose:["down","up","up","down","down"], poseOpts:{horizontal:true}, steps:["Hold index and middle together.","Point them horizontally sideways."], insertVal:"H" },
+  { id:"alpha-i", symbol:"I", meaning:"Letter I", badgeClass:"", title:"Letter I", cat:"alpha", catLabel:"Alphabet", live:true,
+    desc:"Closed fist with ONLY pinky finger straight up.", anatomy:"Pinky UP; all others curled.",
+    pose:["down","down","down","down","up"], steps:["Make a fist.","Extend only pinky straight up."], insertVal:"I" },
+  { id:"alpha-j", symbol:"J", meaning:"Letter J", badgeClass:"", title:"Letter J", cat:"alpha", catLabel:"Alphabet", live:false,
+    desc:"Hold Letter I (pinky up) and trace a curved 'J' scoop.", anatomy:"Pinky UP, trace a J arc.",
+    pose:["down","down","down","down","up"], steps:["Start with pinky up (Letter I).","Curve downward in the air like a J."], insertVal:"J" },
+  { id:"alpha-k", symbol:"K", meaning:"Letter K", badgeClass:"", title:"Letter K", cat:"alpha", catLabel:"Alphabet", live:false,
+    desc:"Index & middle up in a V with thumb tucked up between them.", anatomy:"Index & Middle in V + Thumb between.",
+    pose:["up","up","up","down","down"], poseOpts:{spread:true}, steps:["Raise index and middle in a V.","Place thumb tip against middle finger base."], insertVal:"K" },
+  { id:"alpha-l", symbol:"L", meaning:"Letter L", badgeClass:"", title:"Letter L", cat:"alpha", catLabel:"Alphabet", live:true,
+    desc:"Index straight up and thumb straight out at 90°.", anatomy:"Index UP + Thumb 90° sideways.",
+    pose:["side","up","down","down","down"], steps:["Point index straight up.","Extend thumb sideways to form L."], insertVal:"L" },
+  { id:"alpha-m", symbol:"M", meaning:"Letter M", badgeClass:"", title:"Letter M", cat:"alpha", catLabel:"Alphabet", live:false,
+    desc:"3 fingers (Index, Middle, Ring) folded over tucked thumb.", anatomy:"3 fingers draped over thumb.",
+    pose:["down","curve","curve","curve","down"], steps:["Tuck thumb across palm.","Fold index, middle, and ring over thumb."], insertVal:"M" },
+  { id:"alpha-n", symbol:"N", meaning:"Letter N", badgeClass:"", title:"Letter N", cat:"alpha", catLabel:"Alphabet", live:false,
+    desc:"2 fingers (Index, Middle) folded over tucked thumb.", anatomy:"2 fingers draped over thumb.",
+    pose:["down","curve","curve","down","down"], steps:["Tuck thumb across palm.","Fold index and middle over thumb."], insertVal:"N" },
+  { id:"alpha-o", symbol:"O", meaning:"Letter O", badgeClass:"", title:"Letter O", cat:"alpha", catLabel:"Alphabet", live:true,
+    desc:"All fingertips touch thumb tip forming a round 'O'.", anatomy:"Fingertips & thumb form an O.",
+    pose:["touch","touch","touch","touch","touch"], poseOpts:{custom:"O"}, steps:["Curve all fingers to meet thumb tip in an O."], insertVal:"O" },
+  { id:"alpha-p", symbol:"P", meaning:"Letter P", badgeClass:"", title:"Letter P", cat:"alpha", catLabel:"Alphabet", live:false,
+    desc:"K-handshape tilted pointing downward toward the floor.", anatomy:"Downward K pose.",
+    pose:["tdown","up","up","down","down"], steps:["Make K handshape and tilt wrist downward."], insertVal:"P" },
+  { id:"alpha-q", symbol:"Q", meaning:"Letter Q", badgeClass:"", title:"Letter Q", cat:"alpha", catLabel:"Alphabet", live:false,
+    desc:"G-handshape (index + thumb) pointing straight downward.", anatomy:"Index & Thumb pointing down.",
+    pose:["tdown","down","down","down","down"], steps:["Point index and thumb straight down."], insertVal:"Q" },
+  { id:"alpha-r", symbol:"R", meaning:"Letter R", badgeClass:"", title:"Letter R", cat:"alpha", catLabel:"Alphabet", live:true,
+    desc:"Index and middle fingers straight up crossed over each other.", anatomy:"Index & Middle CROSSED.",
+    pose:["down","cross","cross","down","down"], steps:["Raise index and middle.","Cross middle finger over index."], insertVal:"R" },
+  { id:"alpha-s", symbol:"S", meaning:"Letter S", badgeClass:"", title:"Letter S", cat:"alpha", catLabel:"Alphabet", live:true,
+    desc:"Closed fist with thumb locked across the front.", anatomy:"Fist; Thumb across front.",
+    pose:["down","down","down","down","down"], steps:["Make tight fist with thumb wrapped across front."], insertVal:"S" },
+  { id:"alpha-t", symbol:"T", meaning:"Letter T", badgeClass:"", title:"Letter T", cat:"alpha", catLabel:"Alphabet", live:false,
+    desc:"Closed fist with thumb peeking between index and middle fingers.", anatomy:"Fist; Thumb between Index & Middle.",
+    pose:["up","curve","down","down","down"], steps:["Tuck thumb tip between index and middle knuckles."], insertVal:"T" },
+  { id:"alpha-u", symbol:"U", meaning:"Letter U", badgeClass:"", title:"Letter U", cat:"alpha", catLabel:"Alphabet", live:true,
+    desc:"Index and middle fingers straight up pressed tightly together.", anatomy:"Index & Middle UP together.",
+    pose:["down","up","up","down","down"], steps:["Hold index and middle pressed side-by-side."], insertVal:"U" },
+  { id:"alpha-v", symbol:"V", meaning:"Letter V", badgeClass:"", title:"Letter V", cat:"alpha", catLabel:"Alphabet", live:true,
+    desc:"Index and middle fingers straight up spread apart in a V.", anatomy:"Index & Middle UP spread in V.",
+    pose:["down","up","up","down","down"], poseOpts:{spread:true}, steps:["Spread index and middle into a V."], insertVal:"V" },
+  { id:"alpha-w", symbol:"W", meaning:"Letter W", badgeClass:"", title:"Letter W", cat:"alpha", catLabel:"Alphabet", live:true,
+    desc:"Index, middle, and ring fingers up spread apart like a W.", anatomy:"3 fingers (Index, Middle, Ring) UP.",
+    pose:["down","up","up","up","down"], poseOpts:{spread:true}, steps:["Raise index, middle, and ring.","Hold pinky down with thumb."], insertVal:"W" },
+  { id:"alpha-x", symbol:"X", meaning:"Letter X", badgeClass:"", title:"Letter X", cat:"alpha", catLabel:"Alphabet", live:false,
+    desc:"Index finger bent into a hook/claw; others closed.", anatomy:"Index hooked; others curled.",
+    pose:["down","curve","down","down","down"], steps:["Bend top two joints of index finger into a hook."], insertVal:"X" },
+  { id:"alpha-y", symbol:"Y", meaning:"Letter Y", badgeClass:"", title:"Letter Y", cat:"alpha", catLabel:"Alphabet", live:true,
+    desc:"Thumb and pinky extended out sideways (shaka sign).", anatomy:"Thumb + Pinky extended.",
+    pose:["side","down","down","down","up"], steps:["Extend thumb and pinky out sideways.","Fold middle 3 fingers down."], insertVal:"Y" },
+  { id:"alpha-z", symbol:"Z", meaning:"Letter Z", badgeClass:"", title:"Letter Z", cat:"alpha", catLabel:"Alphabet", live:false,
+    desc:"Point index finger and draw a zigzag 'Z' in the air.", anatomy:"Index pointing, trace a Z.",
+    pose:["down","up","down","down","down"], steps:["Point index finger and trace Z in the air."], insertVal:"Z" },
 
   // --- Everyday Words & Gestures ---
-  { id:"word-yes", symbol:"👍", badgeClass:"word", title:"YES (Thumbs Up)", cat:"words", catLabel:"Everyday Word", live:true,
-    desc:"Closed fist with thumb pointing straight up.", anatomy:"Fist closed; Thumb UP.",
-    pose:["up","down","down","down","down"], steps:["Make a fist.","Point thumb straight up toward ceiling."], insertVal:"YES" },
-  { id:"word-no", symbol:"👎", badgeClass:"word", title:"NO (Thumbs Down)", cat:"words", catLabel:"Everyday Word", live:true,
-    desc:"Closed fist with thumb pointing straight down.", anatomy:"Fist closed; Thumb DOWN.",
-    pose:["tdown","down","down","down","down"], steps:["Make a fist.","Rotate wrist so thumb points straight down."], insertVal:"NO" },
-  { id:"word-ily", symbol:"🤟", badgeClass:"word", title:"I LOVE YOU", cat:"words", catLabel:"Everyday Word", live:true,
-    desc:"Thumb, Index, and Pinky extended simultaneously (combines I + L + Y).", anatomy:"Thumb, Index, Pinky UP; Middle & Ring curled.",
-    pose:["side","up","down","down","up"], steps:["Extend thumb, index, and pinky.","Curl middle and ring fingers down to palm."], insertVal:"I LOVE YOU" },
-  { id:"word-love", symbol:"❤️", badgeClass:"word", title:"LOVE (Both Hands ILY)", cat:"words", catLabel:"Two-Hand Word", live:true,
-    desc:"Hold up the 🤟 ILY sign on BOTH hands together to express deep LOVE.", anatomy:"Both hands showing Thumb + Index + Pinky.",
+  { id:"word-yes", symbol:"👍", meaning:"Means: YES", badgeClass:"word", title:"YES (Thumbs Up)", cat:"words", catLabel:"Word Sign", live:true,
+    desc:"Closed fist with thumb pointing straight up.", anatomy:"Fist closed; Thumb straight UP.",
+    pose:["up","down","down","down","down"], steps:["Make a fist and point thumb straight up."], insertVal:"YES" },
+  { id:"word-no", symbol:"👎", meaning:"Means: NO", badgeClass:"word", title:"NO (Thumbs Down)", cat:"words", catLabel:"Word Sign", live:true,
+    desc:"Closed fist with thumb pointing straight down.", anatomy:"Fist closed; Thumb straight DOWN.",
+    pose:["tdown","down","down","down","down"], steps:["Make a fist and point thumb straight down."], insertVal:"NO" },
+  { id:"word-ily", symbol:"🤟", meaning:"I LOVE YOU", badgeClass:"word", title:"I LOVE YOU", cat:"words", catLabel:"Phrase Sign", live:true,
+    desc:"Thumb, Index, and Pinky extended simultaneously (I + L + Y).", anatomy:"Thumb + Index + Pinky UP.",
+    pose:["side","up","down","down","up"], steps:["Extend thumb, index, and pinky.","Curl middle and ring down."], insertVal:"I LOVE YOU" },
+  { id:"word-love", symbol:"❤️", meaning:"Means: LOVE", badgeClass:"word", title:"LOVE (Both Hands ILY)", cat:"words", catLabel:"2-Hand Word", live:true,
+    desc:"Hold 🤟 ILY on BOTH hands together to express LOVE.", anatomy:"Both hands showing 🤟 I-L-Y.",
     dualPose:{ left:["side","up","down","down","up"], right:["side","up","down","down","up"], leftTag:"ILY", rightTag:"ILY" },
-    steps:["Bring both hands into camera view.","Make the 🤟 I-L-Y pose on both hands simultaneously.","AI detects ❤️ LOVE!"], insertVal:"LOVE" },
-  { id:"word-peace", symbol:"✌️", badgeClass:"word", title:"PEACE", cat:"words", catLabel:"Everyday Word", live:true,
-    desc:"Index and middle fingers raised in a V with palm facing camera.", anatomy:"Index & Middle spread in V.",
-    pose:["down","up","up","down","down"], poseOpts:{spread:true}, steps:["Raise index and middle in a V-shape.","Face palm forward."], insertVal:"PEACE" },
-  { id:"word-hello", symbol:"✋", badgeClass:"word", title:"HELLO / HI", cat:"words", catLabel:"Everyday Word", live:true,
+    steps:["Bring both hands into view.","Hold 🤟 I-L-Y pose on both hands together."], insertVal:"LOVE" },
+  { id:"word-peace", symbol:"✌️", meaning:"Means: PEACE", badgeClass:"word", title:"PEACE", cat:"words", catLabel:"Word Sign", live:true,
+    desc:"Index and middle fingers spread in a V, palm forward.", anatomy:"Index + Middle V-shape.",
+    pose:["down","up","up","down","down"], poseOpts:{spread:true}, steps:["Raise index and middle in a V."], insertVal:"PEACE" },
+  { id:"word-hello", symbol:"✋", meaning:"Means: HELLO", badgeClass:"word", title:"HELLO / HI", cat:"words", catLabel:"Word Sign", live:true,
     desc:"Open palm with all 5 fingers spread facing camera.", anatomy:"All 5 fingers open.",
-    pose:["side","up","up","up","up"], poseOpts:{spread:true}, steps:["Open your hand completely.","Face palm toward the camera."], insertVal:"HELLO" },
-  { id:"word-rock", symbol:"🤘", badgeClass:"word", title:"ROCK ON", cat:"words", catLabel:"Everyday Word", live:true,
-    desc:"Index and pinky straight up; thumb holds middle and ring down.", anatomy:"Index & Pinky UP; Thumb tucked over middle/ring.",
-    pose:["down","up","down","down","up"], steps:["Raise index and pinky fingers.","Hold middle and ring down with your thumb."], insertVal:"ROCK" },
-  { id:"word-ok", symbol:"👌", badgeClass:"word", title:"OK / ALL GOOD", cat:"words", catLabel:"Everyday Word", live:true,
-    desc:"Thumb and index form a ring; middle, ring, pinky straight up.", anatomy:"Thumb + Index circle; 3 fingers UP.",
-    pose:["touch","touch","up","up","up"], steps:["Touch index tip to thumb tip.","Extend middle, ring, and pinky upright."], insertVal:"OK" },
+    pose:["side","up","up","up","up"], poseOpts:{spread:true}, steps:["Open full palm toward the camera."], insertVal:"HELLO" },
+  { id:"word-rock", symbol:"🤘", meaning:"Means: ROCK", badgeClass:"word", title:"ROCK ON", cat:"words", catLabel:"Word Sign", live:true,
+    desc:"Index and pinky straight up; thumb holds middle/ring down.", anatomy:"Index + Pinky UP; others folded.",
+    pose:["down","up","down","down","up"], steps:["Raise index and pinky.","Keep thumb over folded middle and ring."], insertVal:"ROCK" },
+  { id:"word-ok", symbol:"👌", meaning:"Means: OK", badgeClass:"word", title:"OK / ALL GOOD", cat:"words", catLabel:"Word Sign", live:true,
+    desc:"Thumb and index form a circle; middle, ring, pinky straight up.", anatomy:"Thumb+Index circle; 3 UP.",
+    pose:["touch","touch","up","up","up"], steps:["Touch index tip to thumb tip.","Extend remaining 3 fingers up."], insertVal:"OK" },
 
-  // --- Songs & Sentences ---
-  { id:"song-verse", symbol:"↵", badgeClass:"word", title:"Verse & Song Lyrics Guide", cat:"songs", catLabel:"Songs & Sentences", live:true,
-    desc:"Compose multi-line songs, poems, and sentences and play them in 7 languages.", anatomy:"Combine words, letters, and 'New Line (Verse)'.",
+  // --- Songs & Verses ---
+  { id:"song-verse", symbol:"↵", meaning:"New Song Line", badgeClass:"word", title:"Verse & Song Lyrics", cat:"songs", catLabel:"Songs & Text", live:true,
+    desc:"Build multi-line songs and poems using words, letters, and 'New Line'.", anatomy:"Words/Letters + '↵ New Line (Verse)'.",
     pose:["side","up","up","up","up"], poseOpts:{spread:true},
-    steps:["Sign words/letters or click quick chips.","Use '↵ New Line (Verse)' after each song line.","Choose a language (English, Hindi, Spanish, French, German, Japanese) and click '🔊 Speak Text Aloud'."], insertVal:"\n" },
-  { id:"song-twinkle", symbol:"⭐", badgeClass:"word", title:"Song: Twinkle Twinkle", cat:"songs", catLabel:"Song Template", live:true,
-    desc:"Ready-to-play nursery rhyme for testing multilingual voice synthesis.", anatomy:"Twinkle twinkle little star / How I wonder what you are...",
+    steps:["Sign or insert words.","Click '↵ New Line (Verse)' after each line.","Select language & click '🔊 Speak Text Aloud'."], insertVal:"\n" },
+  { id:"song-twinkle", symbol:"⭐", meaning:"Twinkle Song", badgeClass:"word", title:"Song: Twinkle Twinkle", cat:"songs", catLabel:"Song Demo", live:true,
+    desc:"Sample multi-line nursery rhyme for instant multi-lingual TTS playback.", anatomy:"Twinkle twinkle little star...",
     pose:["side","up","down","down","up"],
-    steps:["Click 'Insert into Spelled Text' below.","Pick your language and click '🔊 Speak Text Aloud'."], insertVal:"Twinkle twinkle little star\nHow I wonder what you are" }
+    steps:["Click 'Insert' to load lyrics into blackboard.","Choose language & click Speak."], insertVal:"Twinkle twinkle little star\nHow I wonder what you are" }
 ];
 
 /* =========================================================
    BEGINNER MESSAGE-TO-SIGN SEQUENCE TRANSLATOR
 ========================================================= */
 const WORD_SIGN_MAP = {
-  "YES": "word-yes",
-  "NO": "word-no",
-  "HELLO": "word-hello",
-  "HI": "word-hello",
-  "PEACE": "word-peace",
-  "ROCK": "word-rock",
-  "OK": "word-ok",
-  "LOVE": "word-love",
-  "ILY": "word-ily"
+  "YES": "word-yes", "NO": "word-no", "HELLO": "word-hello", "HI": "word-hello",
+  "PEACE": "word-peace", "ROCK": "word-rock", "OK": "word-ok", "LOVE": "word-love", "ILY": "word-ily"
 };
 
 function renderConveyStrip() {
@@ -1118,34 +1118,28 @@ function renderConveyStrip() {
   const strip = $("#conveyStrip");
   strip.innerHTML = "";
   if (!raw) {
-    strip.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:8px">Type any word, letter, or number above to see how to sign it!</div>`;
+    strip.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:8px">Type any word, letter, or number above to see its exact hand symbols!</div>`;
     return;
   }
 
-  // Handle "I LOVE YOU" phrase directly before splitting
   const tokens = [];
   const normalized = raw.replace(/\bI\s+LOVE\s+YOU\b/g, " __ILY__ ");
   const parts = normalized.split(/\s+/).filter(Boolean);
 
   parts.forEach((part, idx) => {
     if (idx > 0) tokens.push({ type: "space" });
-
     if (part === "__ILY__") {
       tokens.push({ type: "item", item: SIGN_CATALOG.find(x => x.id === "word-ily"), label: "I LOVE YOU" });
     } else if (WORD_SIGN_MAP[part]) {
       tokens.push({ type: "item", item: SIGN_CATALOG.find(x => x.id === WORD_SIGN_MAP[part]), label: part });
     } else if (/^\d+$/.test(part)) {
-      // Break numbers into 2-digit positional Tens/Ones chunks + trailing single digit
       for (let i = 0; i < part.length; ) {
         if (i + 1 < part.length) {
-          const tensD = Number(part[i]);
-          const onesD = Number(part[i + 1]);
-          const leftItem = SIGN_CATALOG.find(x => x.id === `num-${tensD}`);
-          const rightItem = SIGN_CATALOG.find(x => x.id === `num-${onesD}`);
+          const tensD = Number(part[i]), onesD = Number(part[i + 1]);
           tokens.push({
-            type: "dualNum",
-            label: part.slice(i, i + 2),
-            tensD, onesD, leftItem, rightItem
+            type: "dualNum", label: part.slice(i, i + 2), tensD, onesD,
+            leftItem: SIGN_CATALOG.find(x => x.id === `num-${tensD}`),
+            rightItem: SIGN_CATALOG.find(x => x.id === `num-${onesD}`)
           });
           i += 2;
         } else {
@@ -1155,7 +1149,6 @@ function renderConveyStrip() {
         }
       }
     } else {
-      // Fingerspell letter by letter
       for (const ch of part) {
         if (/[A-Z]/.test(ch)) {
           tokens.push({ type: "item", item: SIGN_CATALOG.find(x => x.id === `alpha-${ch.toLowerCase()}`), label: ch });
@@ -1171,24 +1164,25 @@ function renderConveyStrip() {
     if (tok.type === "space") {
       const sp = document.createElement("div");
       sp.className = "convey-space";
-      sp.textContent = "PAUSE";
+      sp.textContent = "SPACE";
       strip.appendChild(sp);
       return;
     }
 
     const card = document.createElement("div");
     card.className = "convey-step";
-
     if (tok.type === "dualNum") {
-      const leftPose = tok.leftItem ? tok.leftItem.pose : ["down","down","down","down","down"];
-      const rightPose = tok.rightItem ? tok.rightItem.pose : ["down","down","down","down","down"];
-      card.style.minWidth = "188px";
+      const lp = tok.leftItem ? tok.leftItem.pose : ["down","down","down","down","down"];
+      const rp = tok.rightItem ? tok.rightItem.pose : ["down","down","down","down","down"];
+      card.style.minWidth = "196px";
       card.innerHTML = `
         <span class="convey-step-num">Step ${stepIdx++} • 2 Hands</span>
         <span class="convey-step-tok">${esc(tok.label)}</span>
-        <div style="display:flex;align-items:center;gap:4px">
-          ${singleHandSVG(leftPose, { accent: "var(--teal)", tag: "TENS: " + tok.tensD, spread: true })}
-          ${singleHandSVG(rightPose, { accent: "var(--saffron)", tag: "ONES: " + tok.onesD, spread: true })}
+        <div class="silhouette-stage" style="min-height:98px;padding:6px">
+          <div style="display:flex;align-items:center;gap:4px">
+            ${singleHandSVG(lp, { accent: "#00F0D0", tag: "TENS: " + tok.tensD, spread: true })}
+            ${singleHandSVG(rp, { accent: "#FBBF24", tag: "ONES: " + tok.onesD, spread: true })}
+          </div>
         </div>
         <span class="convey-step-tip">Left: ${tok.tensD} • Right: ${tok.onesD}</span>
       `;
@@ -1197,8 +1191,10 @@ function renderConveyStrip() {
       card.innerHTML = `
         <span class="convey-step-num">Step ${stepIdx++}</span>
         <span class="convey-step-tok">${esc(tok.label)}</span>
-        ${renderItemSVG(tok.item)}
-        <span class="convey-step-tip">${esc(tok.item.anatomy)}</span>
+        <div class="silhouette-stage" style="min-height:96px;padding:6px;width:100%">
+          ${renderItemSVG(tok.item)}
+        </div>
+        <span class="convey-step-tip">${esc(tok.item.meaning)}</span>
       `;
       card.onclick = () => openModal(tok.item.id);
     }
@@ -1207,21 +1203,16 @@ function renderConveyStrip() {
 }
 
 $("#conveyInput").oninput = renderConveyStrip;
-$("#conveySpeakBtn").onclick = () => {
-  const val = $("#conveyInput").value.trim();
-  if (val) speakPhrase(val);
-};
+$("#conveySpeakBtn").onclick = () => { const v = $("#conveyInput").value.trim(); if (v) speakPhrase(v); };
 $("#conveyCopyToBoardBtn").onclick = () => {
-  const val = $("#conveyInput").value.trim();
-  if (!val) return;
-  text = val;
-  renderText();
-  status(`Loaded "${val}" into the text board.`);
+  const v = $("#conveyInput").value.trim();
+  if (!v) return;
+  text = v; renderText();
+  status(`Loaded "${v}" into Blackboard.`);
 };
 
-/* ---------- Render Visual Chart Cards ---------- */
-let activeFilter = "all";
-let activeSearch = "";
+/* ---------- Render Visual Symbol Tiles ---------- */
+let activeFilter = "all", activeSearch = "";
 
 function renderCards() {
   const container = $("#chartGrid");
@@ -1233,6 +1224,7 @@ function renderCards() {
     const matchQuery = !q ||
       item.title.toLowerCase().includes(q) ||
       item.symbol.toLowerCase().includes(q) ||
+      item.meaning.toLowerCase().includes(q) ||
       item.desc.toLowerCase().includes(q) ||
       item.anatomy.toLowerCase().includes(q) ||
       (item.insertVal && item.insertVal.toLowerCase().includes(q));
@@ -1242,8 +1234,8 @@ function renderCards() {
   if (!filtered.length) {
     container.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:48px 20px;color:var(--muted)">
       <div style="font-size:36px;margin-bottom:8px">🔍</div>
-      <div style="font-size:17px;font-weight:700;color:var(--ink)">No signs matched "${esc(activeSearch)}"</div>
-      <p style="font-size:14px;margin-top:4px">Try searching for "23", "A", "Love", "Yes", or click 'All Signs'.</p>
+      <div style="font-size:17px;font-weight:700;color:var(--ink)">No symbols matched "${esc(activeSearch)}"</div>
+      <p style="font-size:14px;margin-top:4px">Try searching for "23", "A", "Love", "Yes", or click 'All Symbols'.</p>
     </div>`;
     return;
   }
@@ -1252,30 +1244,28 @@ function renderCards() {
     const card = document.createElement("div");
     card.className = "sign-card";
     card.id = `card-${item.id}`;
-    const liveBadge = item.live
-      ? `<span class="sign-live-tag">📷 Live AI</span>`
-      : `<span class="sign-live-tag ref">📖 Chart Guide</span>`;
+    const liveDot = item.live
+      ? `<span class="sil-live-dot">📷 LIVE AI</span>`
+      : `<span class="sil-live-dot ref">📖 GUIDE</span>`;
 
     card.innerHTML = `
-      <div class="sign-card-top">
-        <div class="sign-badge ${item.badgeClass}">${esc(item.symbol)}</div>
-        <div class="sign-hand-viz">${renderItemSVG(item)}</div>
+      <div class="silhouette-stage">
+        <span class="sil-top-badge ${item.badgeClass}">${esc(item.symbol)}</span>
+        ${liveDot}
+        ${renderItemSVG(item)}
+        <div class="sil-meaning-bar">${esc(item.meaning)}</div>
       </div>
-      <div class="sign-meta-row">
+      <h3>
+        <span>${esc(item.title)}</span>
         <span class="sign-cat">${esc(item.catLabel)}</span>
-        ${liveBadge}
-      </div>
-      <h3>${esc(item.title)}</h3>
+      </h3>
       <p class="sign-desc">${esc(item.desc)}</p>
-      <div class="sign-anatomy">
-        <strong>Pose:</strong> ${esc(item.anatomy)}
-      </div>
+      <div class="sign-anatomy"><strong>Pose:</strong> ${esc(item.anatomy)}</div>
       <div class="sign-card-actions">
         <button class="btn sm primary add-sign-btn" data-id="${item.id}">➕ Insert</button>
         <button class="btn sm inspect-sign-btn" data-id="${item.id}">🔍 Details</button>
       </div>
     `;
-
     container.appendChild(card);
   });
 
@@ -1284,22 +1274,14 @@ function renderCards() {
       e.stopPropagation();
       const item = SIGN_CATALOG.find(x => x.id === btn.dataset.id);
       if (!item) return;
-      const val = item.insertVal;
-      if (val === "\n") {
-        text += "\n";
-        renderText();
-      } else {
-        addText(val);
-      }
-      status(`Inserted "${val === "\n" ? "New Line" : val}" into text.`);
+      if (item.insertVal === "\n") { text += "\n"; renderText(); }
+      else addText(item.insertVal);
+      status(`Inserted "${item.insertVal === "\n" ? "New Line" : item.insertVal}" into Blackboard.`);
     };
   });
 
   $$(".inspect-sign-btn").forEach(btn => {
-    btn.onclick = (e) => {
-      e.stopPropagation();
-      openModal(btn.dataset.id);
-    };
+    btn.onclick = (e) => { e.stopPropagation(); openModal(btn.dataset.id); };
   });
 }
 
@@ -1313,41 +1295,25 @@ function openModal(id) {
 
   $("#modalSymbol").textContent = item.symbol;
   $("#modalHandViz").innerHTML = renderItemSVG(item);
-  $("#modalCategory").textContent = item.catLabel + (item.live ? " • Live Camera AI" : " • Fingerspelling Chart");
+  $("#modalCategory").textContent = item.catLabel + (item.live ? " • Live Camera AI" : " • Fingerspelling Reference");
   $("#modalTitle").textContent = item.title;
-  $("#modalSub").textContent = item.desc;
-
+  $("#modalSub").textContent = `${item.meaning} — ${item.desc}`;
   $("#modalInstructions").innerHTML = item.steps.map(s => `
-    <div class="modal-step-item">
-      <span class="modal-step-bullet">▸</span>
-      <span>${esc(s)}</span>
-    </div>
+    <div class="modal-step-item"><span class="modal-step-bullet">▸</span><span>${esc(s)}</span></div>
   `).join("");
-
   $("#detailModal").classList.add("open");
 }
 
-function closeModal() {
-  $("#detailModal").classList.remove("open");
-}
-
+function closeModal() { $("#detailModal").classList.remove("open"); }
 $("#modalCloseBtn").onclick = closeModal;
-$("#detailModal").onclick = (e) => {
-  if (e.target === $("#detailModal")) closeModal();
-};
-document.addEventListener("keydown", e => {
-  if (e.key === "Escape") closeModal();
-});
+$("#detailModal").onclick = (e) => { if (e.target === $("#detailModal")) closeModal(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 
 $("#modalInsertBtn").onclick = () => {
   if (!currentModalItem) return;
-  if (currentModalItem.insertVal === "\n") {
-    text += "\n";
-    renderText();
-  } else {
-    addText(currentModalItem.insertVal);
-  }
-  status(`Inserted "${currentModalItem.insertVal === "\n" ? "New Line" : currentModalItem.insertVal}" into text.`);
+  if (currentModalItem.insertVal === "\n") { text += "\n"; renderText(); }
+  else addText(currentModalItem.insertVal);
+  status(`Inserted "${currentModalItem.insertVal === "\n" ? "New Line" : currentModalItem.insertVal}" into Blackboard.`);
   closeModal();
 };
 
@@ -1366,19 +1332,14 @@ $$(".filter-pill").forEach(pill => {
   };
 });
 
-$("#chartSearch").oninput = (e) => {
-  activeSearch = e.target.value;
-  renderCards();
-};
+$("#chartSearch").oninput = (e) => { activeSearch = e.target.value; renderCards(); };
 
-$$("#quickLegendGrid .legend-item").forEach(item => {
+$$("#quickLegendGrid .mini-chip").forEach(item => {
   item.onclick = () => {
     const f = item.dataset.filter;
     if (f) {
       activeFilter = f;
-      $$(".filter-pill").forEach(p => {
-        p.classList.toggle("active", p.dataset.cat === f);
-      });
+      $$(".filter-pill").forEach(p => p.classList.toggle("active", p.dataset.cat === f));
       renderCards();
       const el = document.getElementById("chartSection");
       if (el) el.scrollIntoView({ behavior: "smooth" });
